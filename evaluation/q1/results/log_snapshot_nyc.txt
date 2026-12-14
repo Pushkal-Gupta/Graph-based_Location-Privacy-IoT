@@ -1,0 +1,8 @@
+[nyc] mobility built in 4s: split 2012-10-17, 14 train / 7 test trips
+ROCAP-eta0 0.05 U=437 err=406 adv=0.862 cap0=0.050 cap200=0.550
+ROCAP-eta0 0.075 U=353 err=322 adv=0.891 cap0=0.075 cap200=0.675
+ROCAP-eta0 0.1 U=306 err=274 adv=0.907 cap0=0.100 cap200=0.801
+ROCAP-eta0 0.15 U=249 err=249 adv=0.916 cap0=0.150 cap200=1.000
+ROCAP-eta0 0.2 U=216 err=184 adv=0.938 cap0=0.200 cap200=1.000
+ROCAP-eta0 0.3 U=172 err=140 adv=0.952 cap0=0.300 cap200=1.000
+ROCAP-eta0 0.5 U=135 err=107 adv=0.964 cap0=0.500 cap200=1.000

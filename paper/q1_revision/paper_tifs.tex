@@ -1,0 +1,285 @@
+%% =====================================================================
+%% ROCAP: Certified Near-Optimal Location Obfuscation on Road Networks
+%% under a Posterior Disclosure Cap.  Target: IEEE Transactions on
+%% Information Forensics and Security (IEEEtran journal format).
+%% Compile: tectonic paper.tex.  All result numbers come from numbers.tex,
+%% which evaluation/q1/make_numbers.py regenerates from the result files.
+%% =====================================================================
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\dG}{d}
+\newcommand{\B}{\mathbb{B}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ROCAP}{\textsc{RoCap}}
+\newcommand{\TabFont}{\small}
+\input{numbers}
+\hyphenation{geo-in-dis-tin-guish-a-bil-i-ty}
+
+\begin{document}
+
+\title{Certified Near-Optimal Location Obfuscation on Road Networks under a Posterior Disclosure Cap}
+
+\author{Pushkal~Gupta and S.~Ebenezer~Juliet%
+\thanks{The authors are with the School of Computer Science and Engineering, Vellore Institute of Technology, Vellore 632014, India (e-mail: ebenezer.juliet@vit.ac.in). Corresponding author: Pushkal Gupta.}}
+
+\markboth{IEEE Transactions on Information Forensics and Security}%
+{Gupta and Juliet: Certified Near-Optimal Location Obfuscation under a Posterior Disclosure Cap}
+
+\maketitle
+
+\begin{abstract}
+Location reports from vehicles, phones and roadside units are constrained to a road network, and an operator who releases them needs a per-report privacy statement and the least distortion that meets it. We show that the classical Bayesian formulation, which maximises an optimal adversary's expected error under a distortion budget in the same metric, is always solved by a mechanism that reveals the exact location with constant probability. We therefore design for a \emph{posterior disclosure cap}: after any release, no guess places the user within $\eta$ metres with probability above $\gamma$. The cap is a max-case vulnerability bound; we characterise its feasibility exactly, show that it survives region decomposition, and give a level that remains valid under bounded prior error. \ROCAP{}, the linear program that minimises shortest-path distortion under the cap, is solved by row-and-column generation with a Lagrangian lower bound over all $|V|^2$ variables; on road networks of Beijing, Porto and New York with up to \NodesMax{} intersections it is certified within \GapMaxFull{} of the global optimum. At equal distortion, half or more of the releases of geo-indistinguishable mechanisms and Bayesian remapping exceed twice the cap, and their 200\,m localisation success is \SuccRatio{} times higher. For sequences, \ROCAP{} solved online against a class of filtering-adversary models caps the posterior of every model in the class, and of any Bayesian mixture of them, after every report; on held-out trips the share of reports leaving more than $2\gamma$ in a 200\,m ball is \RobRange{} for these adversaries, against \RobBaseRange{} for adaptive baselines at equal distortion. We also report where the guarantee stops: smoothing and out-of-class adversaries, priors that drift between re-estimations, and fine-grained traffic statistics.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Location privacy, obfuscation, Bayesian inference, linear programming, road networks, reconstruction risk, $k$-anonymity, geo-indistinguishability.
+\end{IEEEkeywords}
+
+%% =====================================================================
+\section{Introduction}
+%% =====================================================================
+\IEEEPARstart{L}{ocation} reports from connected vehicles, phones and roadside units reveal homes, workplaces and routines even after identifiers are removed~\cite{golle2009,demontjoye2013}. A common defence is \emph{obfuscation}: each report is replaced by a randomised location drawn from a mechanism $\M(o\mid v)$ that maps the true location $v$ to a released location $o$~\cite{shokri2011,andres2013}. Two questions decide whether such a mechanism is fit for deployment: what exactly does it guarantee against an adversary who knows the mechanism and the population's mobility, and how much accuracy does that guarantee cost compared with the best mechanism that offers it?
+
+\textbf{Problem.} The classical answer to both questions is the optimal mechanism of Shokri \emph{et al.}~\cite{shokri2012}: a linear program (LP) that maximises the expected error of a Bayesian adversary subject to a budget on expected distortion. We show that on road networks, measured in shortest-path distance, this formulation is degenerate. Its optimum equals the smaller of the distortion budget and the error of a prior-only guess, and it is attained by a mechanism that releases the true location with constant probability and a fixed location otherwise (the ``coin'' mechanism of Oya \emph{et al.}~\cite{oya2017}). Oya \emph{et al.} observed that average-error optimality admits such mechanisms; we show that, in the same-metric setting, it is \emph{always} attained by one. An optimum that reveals the exact location with constant probability cannot serve as a design target on its own, and ranking mechanisms by expected error alone at matched distortion rewards exact disclosure, as recent work on disclosure risk in differential privacy and in location privacy has argued~\cite{kulynych2025,guerrabalboa2026,chatzikokolakis2023}.
+
+\textbf{Approach.} We design for a guarantee instead of an average. A mechanism satisfies an $(\eta,\gamma)$ \emph{posterior disclosure cap} if, after observing any release, no guess places the user within $\eta$ metres with probability above $\gamma$ (Definition~\ref{def:cap}). This is a per-output bound on reconstruction success in the sense of Balle \emph{et al.}~\cite{balle2022} and a ball-shaped instance of the $\rho_1$-to-$\rho_2$ breach bounds of Evfimievski \emph{et al.}~\cite{evfimievski2003}; at $\eta=0$ it says that every release leaves at least $1/\gamma$ candidate locations with posterior weight, a Bayesian analogue of $k$-anonymity~\cite{sweeney2002}. In the language of quantitative information flow (QIF)~\cite{alvim2020qif}, the cap bounds the max-case posterior $g$-vulnerability for the gain function $g(h,v)=\mathbb{1}[\dG(v,h)\le\eta]$~\cite{alvim2012gain}. Among all mechanisms that satisfy the cap, \ROCAP{} returns one with the smallest expected road distance between true and released locations.
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item \emph{Exact form of a known degeneracy (Proposition~\ref{prop:degenerate}).} We prove that the error-maximising LP has value $\min(D_{\max},E_0)$ on any finite metric when error and distortion share the metric, and that the coin mechanism of~\cite{oya2017} attains it, which turns the observation of Oya \emph{et al.} into an exact characterisation and confirms it with the full LP on road subgraphs.
+\item \emph{A posterior disclosure cap with exact structure (Section~\ref{sec:cap}).} We characterise feasibility exactly (Proposition~\ref{prop:feasible}), prove that it survives region decomposition (Proposition~\ref{prop:decomp}), and give a cap level that remains valid under bounded prior error (Proposition~\ref{prop:robust}). Invariance under post-processing and hidden mixtures (Proposition~\ref{prop:post}) is the standard property of max-case vulnerability, which we restate for this gain function. Region decomposition is \emph{not} sound for geo-indistinguishability, so a mechanism that partitions the graph into regions and applies Geo-I inside each one reveals the region of every release.
+\item \emph{\ROCAP{} with a city-scale optimality certificate (Section~\ref{sec:rocap}).} We formulate distortion-optimal obfuscation under the cap as an LP, restrict each location's releases to an adaptive neighbourhood, and bound the gap to the unrestricted $|V|^2$ optimum by Lagrangian duality, generating rows and columns until the bound closes. The certified gap is at most \GapMaxFull{} on every full city graph we evaluate, and on subgraphs where the unrestricted LP can be solved directly the bracket contains the exact optimum in every case.
+\item \emph{Per-step guarantees for sequences that hold against a class of adversary models (Propositions~\ref{prop:online} and~\ref{prop:robust-online}).} Proposition~\ref{prop:online} is Proposition~\ref{prop:feasible} applied to a filtering adversary's predictive prior, which depends only on public releases. Proposition~\ref{prop:robust-online} extends it to a finite class of models and to any Bayesian adversary that averages over the class, and shows that the stacked LP stays feasible. At each report the device then minimises distortion among mechanisms that cap every model's filtering posterior at $\max(\gamma,\kappa^m_t)$; locations outside a small release set are folded into the LP exactly. The policy is greedy: we claim neither trajectory optimality nor protection against smoothing.
+\item \emph{An evaluation that separates leakage from prior knowledge (Sections~\ref{sec:setup}--\ref{sec:results}).} On four datasets in three cities (trip data in Beijing and Porto) we compare \ROCAP{} at equal distortion with the graph exponential mechanism~\cite{takagi2023}, planar Laplace with graph projection~\cite{andres2013}, Bayesian remapping~\cite{chatzikokolakis2017}, spatial cloaking~\cite{mokbel2006} and the coin mechanism, under prior-relative advantage, radius-$r$ success, Bayes vulnerability, home inference, re-identification, smoothing and second-order trajectory adversaries, and traffic analytics computed on the released data.
+\end{enumerate}
+
+\textbf{Scope and intended use.} The cap is a guarantee \emph{per report} against an adversary whose prior is the designer's prior; it is not differential privacy. It is meant for sporadic releases where an operator must state what any single report discloses: location-based queries, check-ins, pick-up and drop-off points, and crowdsensing reports sent at low rate. Continuous tracking of one user is outside its scope and calls for trajectory mechanisms~\cite{xiao2015,min2026}. We nevertheless evaluate \ROCAP{} under prior shift and against trajectory and identification adversaries, as stress tests that show where the per-report guarantee stops, and we report those limits alongside the gains.
+
+%% =====================================================================
+\section{Background and Related Work}\label{sec:related}
+%% =====================================================================
+\textbf{Notions and mechanisms.} We distinguish privacy \emph{notions}, which are properties a mechanism may satisfy, from \emph{mechanisms}, which are algorithms. Spatial $k$-anonymity~\cite{sweeney2002,gruteser2003} is a notion; Casper~\cite{mokbel2006} is a mechanism that achieves it by adaptive cloaking. Geo-indistinguishability (Geo-I)~\cite{andres2013}, an instance of metric differential privacy~\cite{chatzikokolakis2013}, is a notion; planar Laplace is a mechanism for it. Geo-graph-indistinguishability (GeoGI)~\cite{takagi2023} adapts Geo-I to road networks and is achieved by the graph exponential mechanism (GEM). Our cap is a notion and \ROCAP{} is a mechanism that achieves it with the least distortion.
+
+\textbf{Optimal obfuscation.} Shokri \emph{et al.}~\cite{shokri2012,shokri2017} cast obfuscation as a Stackelberg game, a leader--follower game in which the user commits to a mechanism and the adversary best-responds, and solved it by LP. Bordenabe \emph{et al.}~\cite{bordenabe2014} minimised distortion subject to Geo-I. Shokri~\cite{shokri2015games} optimised a single LP that combines distortion-based privacy with Geo-I constraints. Oya \emph{et al.}~\cite{oya2017} showed that average-error optimality admits degenerate mechanisms and argued for complementary metrics; Proposition~\ref{prop:degenerate} makes this exact on graphs and motivates our choice of a worst-case constraint. PIVE~\cite{yu2017pive} adapts a Geo-I mechanism's protection set to the prior so that the expected inference error stays above a user-chosen bound; a later analysis~\cite{zhang2021pive} showed that adapting the set to the prior can break both guarantees. PIVE bounds an average error, whereas our cap bounds the posterior mass of every ball after every release, and our online variant adapts to the prior inside the LP, so the cap holds by construction. Scaling these LPs has been studied for metric DP: Qiu \emph{et al.} solve a road-network Geo-I LP with constraint pruning~\cite{qiu2022}, Benders decomposition~\cite{qiu2024}, locally relevant subproblems~\cite{qiu2025lrgeo} and anchor-based approximation~\cite{liu2025panda}; Imola \emph{et al.} combine LP and exponential mechanisms~\cite{imola2022}; Pappachan \emph{et al.} make the LP robust to user customisation~\cite{pappachan2023}; and Xie \emph{et al.} survey metric DP~\cite{xie2026sok}. These works target metric DP; our constraint is posterior-based, and our scaling tool is a support restriction whose loss we certify rather than bound \emph{a priori}.
+
+\textbf{Prior-aware notions.} Pufferfish~\cite{kifer2014} and Bayesian DP~\cite{yang2015bdp} make the adversary's prior explicit; $t$-closeness~\cite{li2007} bounds the distance between posterior and prior distributions of a sensitive attribute. LDGI~\cite{zhu2025ldgi} varies the Geo-I budget by location sensitivity. Our cap is prior-aware in the same sense, but it bounds a posterior quantity directly and is optimised exactly.
+
+\textbf{Measuring leakage.} Expected Bayesian error~\cite{shokri2011} mixes what the adversary learns from the release with what it knew beforehand. Bayes security~\cite{chatzikokolakis2023}, reconstruction robustness (ReRo)~\cite{balle2022}, and their unification for DP~\cite{kulynych2025} and for locations~\cite{guerrabalboa2024,guerrabalboa2026} measure leakage relative to a prior-only baseline. We report prior-relative advantage, radius-$r$ success and Bayes vulnerability, and use expected error only alongside them.
+
+\textbf{Where the cap sits.} Table~\ref{tab:notions} places the cap among these notions. It is the instance of max-case posterior $g$-vulnerability for the ball gain, and the per-release strengthening of $(\eta,\gamma)$-ReRo for the road-distance loss: averaging the cap over releases gives ReRo (Section~\ref{sec:cap}), but a ReRo bound allows individual releases to disclose far more than $\gamma$. We do not claim a new privacy notion. What is new is its exact structure on road graphs (feasibility, decomposition, prior robustness), a distortion-optimal mechanism for it with a certificate at city scale, and its per-step use against a filtering adversary.
+\begin{table}[t]\centering\caption{Leakage notions related to the cap. Prior: whose prior the bound is stated for; per release: whether every release is bounded, rather than an average over releases.}\label{tab:notions}
+\footnotesize\setlength{\tabcolsep}{2.5pt}\begin{tabular}{p{2.3cm}p{1.35cm}p{3.1cm}c}\toprule
+Notion & Prior & Bounded quantity & Per release\\\midrule
+Geo-I / GeoGI~\cite{andres2013,takagi2023} & none & output likelihood ratio, $e^{\epsilon d}$ & yes\\
+Bayes security~\cite{chatzikokolakis2023} & worst case & adversary advantage over prior-only guess & no\\
+$(\eta,\gamma)$-ReRo~\cite{balle2022} & given & success of reconstruction within $\eta$ & no\\
+$\rho_1$-to-$\rho_2$ breach~\cite{evfimievski2003} & given & posterior of properties with prior $\le\rho_1$ & yes\\
+Max-case $g$-vuln.~\cite{alvim2020qif} & given & posterior expected gain & yes\\
+$(\eta,\gamma)$ cap (ours) & given & posterior mass of any $\eta$-ball & yes\\
+\bottomrule\end{tabular}\end{table}
+
+\textbf{Trajectories.} Correlated reports leak more than independent ones~\cite{xiao2015,cao2019}. Mechanisms that account for temporal correlation include the $\delta$-location set with the planar isotropic mechanism~\cite{xiao2015} and road-network personalised trajectory protection~\cite{min2026}; synthetic trajectory generation is surveyed in~\cite{buchholz2024}. Markov models of road traffic are standard~\cite{crisostomi2011,besenczi2021}; we test first- against second-order chains on held-out data and use both as adversaries.
+
+%% =====================================================================
+\section{System and Threat Model}\label{sec:model}
+%% =====================================================================
+\textbf{Road graph and prior.} The road network is an undirected graph $G=(V,E)$ whose vertices are intersections and whose edge weights are road lengths; $\dG(u,v)$ is the shortest-path distance. Reports are snapped to the nearest vertex. The population prior $\pi$ on $V$ is the empirical visit frequency of the training period. All mechanisms are designed on $\pi$ and evaluated on a later test period with prior $\pi'$ (Section~\ref{sec:setup}).
+
+\textbf{Mechanism.} A mechanism $\M$ is a row-stochastic $|V|\times|V|$ matrix; on each report the device draws $o\sim\M(\cdot\mid v)$ and sends $o$. Its distortion is $U(\M)=\sum_{v,o}\pi_v\M(o\mid v)\dG(v,o)$. The joint law is $J(v,o)=\pi_v\M(o\mid v)$, the release mass is $q_o=\sum_v J(v,o)$, and the posterior is $P(v\mid o)=J(v,o)/q_o$.
+
+\textbf{Adversary.} The adversary knows $G$, $\M$ and a prior, observes releases, and outputs a location estimate. A \emph{snapshot} adversary sees one release; a \emph{trajectory} adversary sees a sequence and also knows a Markov mobility model learnt from training trips. We consider filtering (estimates from past releases), forward--backward smoothing (from the whole sequence), Viterbi decoding of the most likely path~\cite{viterbi1967,rabiner1989}, and smoothing under a second-order chain. Identification adversaries infer a user's most visited location or link a trip to a user profile (Section~\ref{sec:setup}). Guesses are vertices. A guess $x$ in the interior of an edge $(a,b)$ at distance $t\le\ell_{ab}/2$ from its nearer endpoint $a$ gains little: by the triangle inequality every vertex within $\eta-t$ of $x$ is within $\eta$ of $a$, so a point guess at radius $\eta-t$ captures no more posterior mass than the vertex guess $a$ at radius $\eta$, and the vertex cap bounds it. Half the median edge length is 150--180\,m in Beijing and Porto and 56\,m in Manhattan; an operator who wants the guarantee for arbitrary points can apply the cap at radius $\eta+\ell_{\max}/2$, or subdivide long edges.
+
+%% =====================================================================
+\section{A Posterior Disclosure Cap}\label{sec:cap}
+%% =====================================================================
+Let $\B(h,\eta)=\{v:\dG(v,h)\le\eta\}$ and let $E_0=\min_h\sum_v\pi_v\dG(v,h)$ be the error of the best estimate that ignores the release.
+
+\begin{proposition}[Degeneracy of error maximisation]\label{prop:degenerate}
+Let $\mathrm{Err}(\M)=\sum_o\min_h\sum_v J(v,o)\dG(v,h)$ be the expected error of the Bayes-optimal adversary. On any finite metric, when error and distortion are measured in the same metric, $\max\{\mathrm{Err}(\M):U(\M)\le D_{\max}\}=\min(D_{\max},E_0)$, and the maximum is attained by the coin mechanism that releases $v$ with probability $1-p$ and a fixed location $h_0\in\arg\min_h\sum_v\pi_v\dG(v,h)$ with probability $p$.
+\end{proposition}
+\begin{proof}
+Guessing $h=o$ gives $\mathrm{Err}\le U\le D_{\max}$; guessing $h_0$ regardless of $o$ gives $\mathrm{Err}\le E_0$. For the coin mechanism $U=p\sum_v\pi_v\dG(v,h_0)=pE_0$. A release $o\neq h_0$ is produced only by $v=o$, so the adversary's error there is $0$. At the release $h_0$ the unnormalised Bayes error is $\min_h\big[(1-p)\pi_{h_0}\dG(h_0,h)+p\sum_v\pi_v\dG(v,h)\big]$; the guess $h=h_0$ minimises both terms, so the error is exactly $pE_0$ and $\mathrm{Err}=pE_0=U$. Taking $p=\min(1,D_{\max}/E_0)$ attains $\min(D_{\max},E_0)$.
+\end{proof}
+The coin mechanism reveals the exact location with probability $1-p$. Any evaluation that ranks mechanisms by expected error alone at matched distortion therefore rewards exact disclosure. We confirmed the bound exactly with the full LP on real road subgraphs of $40$ and $80$ intersections: the optimum equals $D_{\max}$ until it saturates at $E_0$. This also answers why privacy and utility, both measured in metres, meet on the diagonal: $\mathrm{Err}\le U$ holds for every mechanism. Shokri \emph{et al.} allow different privacy and quality metrics~\cite{shokri2012}; when they differ the optimum need not be the coin mechanism, but the same-metric case is the one used in their road and grid experiments and in most later comparisons.
+
+\begin{definition}[$(\eta,\gamma)$ posterior disclosure cap]\label{def:cap}
+$\M$ satisfies the cap under prior $\pi$ if $P(v\in\B(h,\eta)\mid o)\le\gamma$ for every $o$ with $q_o>0$ and every $h\in V$.
+\end{definition}
+Since $P(\dG(v,\hat h(o))\le\eta)=\sum_o q_oP(\B(\hat h(o),\eta)\mid o)$, every estimator $\hat h$ succeeds within $\eta$ with probability at most $\gamma$, on average and for every individual release; in particular the cap implies $(\eta,\gamma)$-ReRo~\cite{balle2022} for the loss $\dG$ under prior $\pi$. At $\eta=0$ the cap bounds every posterior atom by $\gamma$, so each release is consistent with at least $\lceil 1/\gamma\rceil$ locations.
+
+\begin{proposition}[Exact feasibility]\label{prop:feasible}
+Let $\kappa(\eta)=\max_h\pi(\B(h,\eta))$. A mechanism satisfying the $(\eta,\gamma)$ cap exists if and only if $\gamma\ge\kappa(\eta)$.
+\end{proposition}
+\begin{proof}
+If $\gamma\ge\kappa(\eta)$, the constant mechanism has posterior $\pi$ and satisfies the cap. Conversely, $\pi(\B(h,\eta))=\sum_o q_oP(\B(h,\eta)\mid o)\le\max_oP(\B(h,\eta)\mid o)$ for every $\M$ and $h$.
+\end{proof}
+
+\begin{proposition}[Post-processing and hidden mixtures]\label{prop:post}
+(a) If $\M$ satisfies the cap and $R$ is any row-stochastic remapping of releases, $\M R$ satisfies the cap. (b) If $\M_1,\dots,\M_m$ satisfy the cap and an index $k\sim w$ is drawn independently and not released, $\sum_kw_k\M_k$ satisfies the cap.
+\end{proposition}
+\begin{proof}
+In both cases the posterior after a new release is a convex combination of posteriors that satisfy the cap, and $P(\B(h,\eta)\mid\cdot)$ is linear in the posterior. This is the data-processing property of max-case vulnerability~\cite{alvim2020qif}.
+\end{proof}
+
+\begin{proposition}[Exact decomposition]\label{prop:decomp}
+Let $V=R_1\cup\dots\cup R_m$ be a partition and let $\M_j$ map $R_j$ into $R_j$ and satisfy the cap under the conditional prior $\pi|_{R_j}$ for all guesses $h\in V$. The block mechanism $\bigoplus_j\M_j$ satisfies the cap under $\pi$.
+\end{proposition}
+\begin{proof}
+A release $o\in R_j$ is produced only by senders in $R_j$, so its posterior under $\pi$ equals its posterior under $\pi|_{R_j}$.
+\end{proof}
+By Proposition~\ref{prop:feasible} applied in each region, a decomposition is feasible only if $\gamma\ge\max_j\max_h\pi(\B(h,\eta)\mid R_j)$, which can be much larger than $\kappa(\eta)$; and the release reveals its region.
+\begin{proposition}[Robustness to prior error]\label{prop:robust}
+Suppose the adversary's prior $\pi'$ satisfies $\pi'_v/\pi'_u\le\rho^2\,\pi_v/\pi_u$ for all $u,v$ in the support of $\pi$, for some $\rho\ge1$, and that $\pi'$ puts no mass outside the support of $\pi$. Equivalently, $\pi_v/\rho\le c\,\pi'_v\le\rho\,\pi_v$ for some constant $c>0$: take $c=(\max_v r_v\min_v r_v)^{-1/2}$ with $r_v=\pi'_v/\pi_v$. If $\M$ satisfies the $(\eta,\gamma')$ cap under $\pi$ with $\gamma'=\gamma/(\gamma+\rho^2(1-\gamma))$, it satisfies the $(\eta,\gamma)$ cap under $\pi'$.
+\end{proposition}
+\begin{proof}
+Fix $o,h$ and write $A=\sum_{v\in\B(h,\eta)}\pi_v\M(o\mid v)$ and $C=\sum_{v\notin\B(h,\eta)}\pi_v\M(o\mid v)$. Under $\pi'$ (rescaled by $c$, which cancels) the ball term is at most $\rho A$ and the complement at least $C/\rho$, so $P'(\B(h,\eta)\mid o)\le\rho^2A/(\rho^2A+C)$. This is at most $\gamma$ if and only if $A/(A+C)\le\gamma'$.
+\end{proof}
+The argument is per release and uses only the senders of $o$: the conclusion holds for every release whose senders satisfy the ratio condition, even if other vertices do not.
+A robust mechanism is therefore \ROCAP{} at a smaller cap; Section~\ref{sec:results} measures its price in distortion. Proposition~\ref{prop:robust} explains the behaviour under temporal prior shift reported in Section~\ref{sec:results}: violations concentrate on releases whose senders' relative weights changed most.
+
+Decomposition is not sound for Geo-I: two locations in different regions have $\M(o\mid v)>0=\M(o\mid v')$, violating $\M(o\mid v)\le e^{\epsilon\dG(v,v')}\M(o\mid v')$. A region-local Geo-I constraint therefore gives no global Geo-I guarantee, and the release reveals the region. The cap is immune to the first problem; Section~\ref{sec:rocap} avoids the second by not partitioning at all.
+
+%% =====================================================================
+\section{\ROCAP: Distortion-Optimal Obfuscation under the Cap}\label{sec:rocap}
+%% =====================================================================
+\textbf{Linear program.} Multiplying the cap by $q_o$ makes it linear:
+\begin{align}
+\min_{\M\ge0}\ & \textstyle\sum_{v,o}\pi_v\M(o\mid v)\dG(v,o)\label{eq:lp}\\
+\text{s.t.}\ & \textstyle\sum_o\M(o\mid v)=1 && \forall v,\nonumber\\
+& \textstyle\sum_{v\in\B(h,\eta)}\pi_v\M(o\mid v)\le\gamma\sum_v\pi_v\M(o\mid v) && \forall o,h.\nonumber
+\end{align}
+A release with $q_o=0$ satisfies every constraint, matching Definition~\ref{def:cap}. Only maximal balls are needed: if $\B(h,\eta)\subseteq\B(h',\eta)$ on the senders of $o$, the constraint for $h$ is implied by that for $h'$. We introduce $q_o$ as an auxiliary variable so that each cap row has one entry per sender inside the ball plus one for $q_o$.
+
+\textbf{Adaptive support.} The full LP has $|V|^2$ variables. We allow $v$ to release only locations in a neighbourhood $S(v)$: its $K$ nearest vertices, enlarged until $\pi(S(v))\ge\beta\pi_v/\gamma$. The enlargement is needed because a heavily visited vertex must be blended with at least $\pi_v/\gamma$ of other mass to keep its posterior below $\gamma$; with fixed $K$ the restricted LP was infeasible around hotspots in our data. We use $K=40$ and $\beta=3$. Every feasible point of the restricted LP is feasible for \eqref{eq:lp}, so its value $U_S$ upper-bounds the optimum $U^\star$.
+
+Substituting $q_o=\sum_v\pi_v\M(o\mid v)$, the cap row for $(o,h)$ reads $\sum_v\pi_v\M(o\mid v)\,a_{vh}\le0$ with $a_{vh}=\mathbb{1}[\dG(v,h)\le\eta]-\gamma$. For multipliers $\nu\ge0$ indexed by (release, guess) define the reduced cost $c_v(o;\nu)=\dG(v,o)+\sum_h\nu_{oh}a_{vh}$.
+\begin{theorem}[Certificate]\label{thm:cert}
+For every $\nu\ge0$, $L(\nu)=\sum_v\pi_v\min_o c_v(o;\nu)\le U^\star$.
+\end{theorem}
+\begin{proof}
+Let $\M$ be feasible for \eqref{eq:lp}. Each cap row is non-positive and $\nu\ge0$, so
+\begin{equation*}
+\begin{split}
+U(\M)&\ge U(\M)+\textstyle\sum_{o,h}\nu_{oh}\sum_v\pi_v\M(o\mid v)a_{vh}\\
+&=\textstyle\sum_v\pi_v\sum_o\M(o\mid v)\,c_v(o;\nu)\ \ge\ L(\nu),
+\end{split}
+\end{equation*}
+where the last step uses $\sum_o\M(o\mid v)=1$ and $\M\ge0$. Taking $\M$ optimal gives $L(\nu)\le U^\star$. This is weak Lagrangian duality with only the row-sum constraints kept.
+\end{proof}
+We evaluate $L$ at the cap-row duals of the restricted LP (non-negative for these $\le$ rows), extended by zero to rows not in the restricted problem. The certified gap $(U_S-L)/U_S$ bounds the loss from the support restriction over all $|V|^2$ variables, and evaluating $L$ costs one $|V|\times|V|$ by $|V|\times|V|$ matrix product.
+
+\textbf{Row-and-column generation.} The minimiser $o$ in the bracket of $L(\nu)$ identifies, for each $v$, the release whose reduced cost is most negative under the current multipliers. When the gap exceeds a tolerance ($0.5\%$ in our experiments), we add for every $v$ the five best such releases that lie outside $S(v)$ and re-solve. Each new release also brings its own cap rows, so this is row-and-column generation for \eqref{eq:lp}; the certificate remains valid because Theorem~\ref{thm:cert} holds for any $\nu\ge0$, including zero multipliers on rows not yet generated. It terminates with a mechanism that is optimal for the unrestricted problem whenever no column has negative reduced cost, and in every case it returns a certified bracket $[L,U_S]$ on $U^\star$. In our experiments one round reduced every gap below the tolerance and changed the distortion only marginally, so the adaptive support already contained a near-optimal solution and the extra columns mainly serve the certificate. Any optimal dual of the restricted LP yields a valid bound, but optimal duals are not unique and they differ in how they price releases outside the support. The central-path duals returned by an interior-point solve spread weight over many cap rows and gave negative bounds even when the primal was optimal, whereas the vertex duals of the dual simplex method gave tight bounds; we therefore use the dual simplex method of HiGHS~\cite{huangfu2018} (SciPy 1.17.1). All runs used one process on an Apple M5 Max with 128\,GB of memory.
+
+\textbf{Exactness check.} \CertCheckSentence{}
+
+\textbf{Sequences: online \ROCAP{}.} A trajectory adversary's prior for the $t$-th report is not $\pi$ but its one-step predictive distribution $p_t=T^\top a_{t-1}$, where $a_{t-1}$ is its filtering posterior after $o_1,\dots,o_{t-1}$ under a Markov model $T$. This distribution depends only on public releases, so the device can compute it as well.
+\begin{proposition}[Per-step cap against filtering]\label{prop:online}
+Let the adversary hold $(\pi,T)$ and let the mechanism $\M_t$ used for the $t$-th report be chosen as a function of $o_1,\dots,o_{t-1}$ only. If $\M_t$ satisfies the $(\eta,\gamma_t)$ cap under $p_t$, then the filtering posterior after $o_t$ satisfies $a_t(\B(h,\eta))\le\gamma_t$ for every $h$. Conversely, no $\M_t$ achieves $\gamma_t<\kappa_t(\eta)=\max_hp_t(\B(h,\eta))$.
+\end{proposition}
+\begin{proof}
+$a_t(v)\propto p_t(v)\M_t(o_t\mid v)$ is the posterior of $\M_t$ under prior $p_t$; apply Definition~\ref{def:cap}, and Proposition~\ref{prop:feasible} to $p_t$.
+\end{proof}
+Online \ROCAP{} solves \eqref{eq:lp} on $p_t$ at cap $\gamma_t=\max(\gamma,\kappa_t)$ for every report: the target $\gamma$ whenever it is achievable at that step, and otherwise $\kappa_t$, the least level any mechanism can guarantee there (Proposition~\ref{prop:online}). For speed, releases are restricted to the smallest set $S_t$ holding 99\% of $p_t$ (at most 300 vertices), and a location outside $S_t$ uses the row of its nearest vertex in $S_t$. This restriction costs distortion but not privacy: sender $x\in S_t$ carries the mass $P_x=\sum_{v\to x}p_t(v)$ of all locations mapped to it and the ball mass $W_x(h)=\sum_{v\to x}p_t(v)\mathbb{1}[\dG(v,h)\le\eta]$, and the cap row $\sum_x\M_t(o\mid x)\,(W_x(h)-\gamma_tP_x)\le0$ is the cap under the full $p_t$. The objective is folded the same way, with cost $C_x(o)=\sum_{v\to x}p_t(v)\,\dG(v,o)$, so the LP value is the exact expected distortion under $p_t$; the distortion we report is the realised $\dG(v,o)$. Rows are generated lazily: we seed each release with its four most violated guesses under a uniform mix of its senders, solve with the dual simplex method, add up to eight violated guesses per release with positive probability, and stop when no guess $h\in V$ violates any such release by more than $10^{-9}$. If the LP fails, the device releases the constant mechanism, which satisfies every row; we report how often this happens. The guarantee is greedy: it is optimal for each step given the history, and a policy that spends more distortion early could keep later $\kappa_t$ lower. It does not cover a smoothing adversary, which also uses later releases.
+
+\textbf{Model-robust online \ROCAP{}.} Proposition~\ref{prop:online} is relative to one model. A filtering adversary with another Markov model (a different smoothing of the transition counts, or a second-order chain) has a different predictive prior, and Section~\ref{sec:results} shows that a mechanism capped for one model can leak to another. Every such prior is computed from public releases, so the device can cap against a finite class of models at once.
+\begin{proposition}[Per-step cap against a model class]\label{prop:robust-online}
+Let $\mathcal A$ be a finite set of adversary models, model $m$ having a one-step predictive prior $p^m_t$ that depends only on $o_1,\dots,o_{t-1}$, and let $\M_t$ satisfy the $(\eta,\gamma^m_t)$ cap under $p^m_t$ for every $m\in\mathcal A$. Then (i) whenever $o_t$ has positive probability under model $m$, that model's filtering posterior satisfies $a^m_t(\B(h,\eta))\le\gamma^m_t$ for every $h$; (ii) an adversary who holds any prior over $\mathcal A$ and updates it by Bayes' rule has posterior ball mass at most $\max_m\gamma^m_t$; (iii) a mechanism meeting all the caps exists if and only if $\gamma^m_t\ge\kappa^m_t$ for every $m$, and the stacked LP with one set of cap rows per model is then feasible.
+\end{proposition}
+\begin{proof}
+(i) is Proposition~\ref{prop:online} for each model. (ii) By Bayesian model averaging the adversary's posterior over the current location is $\sum_mw^m_ta^m_t$, where $w^m_t$ is its posterior weight on $m$ after $o_1,\dots,o_t$; a convex combination of ball masses each at most $\gamma^m_t$ is at most their maximum. (iii) Necessity is Proposition~\ref{prop:feasible} for each $p^m_t$. Sufficiency: the constant mechanism leaves every model's posterior equal to its prior, so it meets every cap.
+\end{proof}
+Robust online \ROCAP{} keeps one set of folded cap rows per model at level $\gamma^m_t=\max(\gamma,\kappa^m_t)$, chooses $S_t$ on the average of the models' priors, and minimises distortion under the design model's prior; the LP stays linear and only its number of rows grows. Our class has three models: the design first-order chain, the same chain with a heavier distance kernel, and a second-order chain over pairs of consecutive vertices, whose predictive marginal over the current vertex is what enters the LP (Section~\ref{sec:setup}). An adversary outside the class is not covered, and we test one.
+
+%% =====================================================================
+\section{Evaluation Setup}\label{sec:setup}
+%% =====================================================================
+\textbf{Road networks.} We extract drive networks from OpenStreetMap with OSMnx~\cite{boeing2017} and merge intersections closer than a tolerance (50\,m in Beijing and Porto, 25\,m in Manhattan). Coordinates are projected to the Universal Transverse Mercator (UTM) system, a metric map projection, for snapping. Table~\ref{tab:data} lists the graphs.\input{tab_data}
+
+\textbf{Mobility data.} GeoLife~\cite{zheng2008,zheng2009} (Beijing, 182 users, 2007--2012) and T-Drive~\cite{yuan2010} (Beijing taxis, one week of 2008) are snapped to the central Beijing graph; T-Drive is also snapped to the full $\NodesBJL$-intersection Beijing graph for the scalability study. Porto taxi trips~\cite{moreira2013} are snapped to the Porto graph, and Foursquare check-ins~\cite{yang2015} to the Manhattan graph. For each dataset we split by date so that 70\% of records precede the split; $\pi$ and the Markov model are estimated on the earlier part, and every reported number uses the later part. Trips are maximal runs of one user's reports with gaps under ten minutes, sampled once per minute, with at least eight reports. The Manhattan check-ins are too sparse to form trips and are used for the snapshot and certification experiments only.
+
+\textbf{Mechanisms.} \ROCAP{} at $\eta\in\{0,200\}$\,m and $\gamma$ from $0.05$ to $0.5$. GEM~\cite{takagi2023}: $\M(o\mid v)\propto e^{-\epsilon\dG(v,o)/2}$, which satisfies $\epsilon$-GeoGI. PL-proj: planar Laplace~\cite{andres2013} in UTM coordinates, projected to the nearest vertex. GEM+remap and PL-proj+remap: each followed by the Bayesian remapping of Chatzikokolakis \emph{et al.}~\cite{chatzikokolakis2017}, which replaces a release by its posterior graph median and is the strongest prior-aware improvement that keeps the base mechanism's guarantee. Casper-style cloaking~\cite{mokbel2006}: an adaptive quadtree whose leaves hold at least $k$ expected users, releasing the vertex nearest the leaf centroid. OPT-GeoGI: the distortion-optimal $\epsilon$-GeoGI mechanism, i.e.\ the LP of Bordenabe \emph{et al.}~\cite{bordenabe2014} with the road metric; because $\dG$ is a shortest-path metric, the constraints $\M(o\mid a)\le e^{\epsilon w_{ab}}\M(o\mid b)$ on edges $(a,b)$ imply them for all pairs, but the LP still needs all $|V|^2$ variables and we solve it on connected central subgraphs of 150 intersections, with shortest paths recomputed inside the subgraph. CAP+GeoGI adds these constraints to \eqref{eq:lp}. Coin~\cite{oya2017}: the degenerate optimum of Proposition~\ref{prop:degenerate}, included as a diagnostic. Comparisons are at equal distortion $U$ on the training prior: for each \ROCAP{} instance the parameter of every baseline is set by bisection to match its $U$.
+
+\textbf{Sequence models and online protocol.} The design adversary's transition model is $T=(1-\lambda)\hat T+\lambda K$, where $\hat T$ holds the empirical one-minute transition frequencies of the training trips and $K(u,v)\propto e^{-\dG(u,v)/\bar\ell}$ is a distance kernel, $\bar\ell$ being the mean length of observed moves, so that moves unseen in training keep positive probability; $\lambda=0.05$. The heavier-kernel model uses $\lambda=0.25$. The second-order model is a chain over pairs $(u,v)$ of consecutive vertices seen in training (plus every self-loop) whose transitions mix trigram frequencies (weight $0.7$) with $\hat T$ (weight $0.3$); it is filtered exactly over pairs, starting from the first release, and if a release has zero probability under it, it restarts from the first-order pair predictive (we report how often). The out-of-class adversary is the same second-order chain with weight $0.9$ on trigrams. Online experiments use 40 held-out trips per dataset, drawn with a fixed seed and truncated to 30 reports. GEM with adaptive remapping draws a GEM release and replaces it by the graph median of its posterior under $p_t$, restricted to $S_t$; its $\epsilon$ is set by bisection on the same trips so that its mean distortion matches robust online \ROCAP{}. Static GEM and GEM+remap are matched on visit-weighted distortion. Differences between mechanisms are tested with paired bootstrap intervals over trips (2{,}000 resamples).
+
+\textbf{Metrics.} All snapshot metrics are exact sums over $V\times V$, with the adversary using $\pi$ and the expectation taken under the test prior $\pi'$. Expected error $\mathrm{Err}$ and the prior-only error $E_0$ give the \emph{advantage} $(E_0-\mathrm{Err})/E_0$, the fraction of prior uncertainty removed by the release. Radius-$r$ success is the probability that the success-maximising estimate is within $r$ metres; we report it with its prior-only value. Bayes vulnerability is the probability of guessing the exact vertex. The worst-case cap $\max_{o,h}P(\B(h,\eta)\mid o)$ is the quantity Definition~\ref{def:cap} bounds. Home inference: for each test user with at least 20 reports, success means that the guess is within $r$ of the user's most visited vertex. We use two adversaries: one pools the posteriors of all the user's releases and outputs the most probable vertex; the other fits the user's location distribution by maximum likelihood over all releases and outputs its mode. Table~\ref{tab:traj} reports, for each mechanism, the stronger of the two. Re-identification: each test trip is attributed to the training-period profile with the highest likelihood of its releases; we report top-1 accuracy against the $1/\#\text{users}$ baseline. Analytics: Jensen--Shannon divergence of visit density, recall of the top 5\% hotspots, origin--destination (OD) matrix error over 25 $k$-means zones, and median relative error of range-count queries.
+
+%% =====================================================================
+\section{Results}\label{sec:results}
+%% =====================================================================
+\textbf{Overview.} Table~\ref{tab:overview} summarises the findings; the subsections give the evidence.\input{tab_overview}
+
+\subsection{Certified optimality at city scale}
+\input{tab_cert}
+Table~\ref{tab:cert} reports, for each city graph, the distortion of \ROCAP{}, the certified lower bound $L$ and the solve time. On the full graphs the certified gap is at most \GapMaxFull{} over every $\gamma$ in the sweep (the table shows three); times include the certification rounds and no time limit was imposed. Time grows steeply as $\gamma$ falls, because the support of a vertex must hold $\beta\pi_v/\gamma$ of mass and each release then carries more cap rows: from \TimeHi{} at $\gamma=0.2$ to \TimeLo{} at $\gamma=0.05$, the GeoLife value of 7200\,s included. Every solve terminated optimal for its restricted support. The bound $L$ is valid for any multipliers, so it does not depend on solver tolerances beyond those of the matrix product. Measured on the returned mechanisms, recomputed over all releases and guesses from the stored single-precision matrices, the worst-case posterior ball mass exceeds $\gamma$ by at most $8\times10^{-5}$ in all 49 instances, which is storage rounding.
+
+\subsection{Disclosure at equal distortion}
+\input{tab_snapshot}
+Fig.~\ref{fig:frontier} plots the worst-case disclosure against distortion. At every distortion level \ROCAP{} attains the smallest worst-case cap, as it must by construction; the size of the margin is the empirical content. At the distortion of \ROCAP{} with $\gamma=0.1$ the graph exponential mechanism has worst-case disclosure \CapGEMAtTen{} and Bayesian remapping \CapRemapAtTen{}. \TailSentence{} The 200\,m success in Table~\ref{tab:snapshot}, also an average over releases, is \SuccRatio{} times lower for \ROCAP{} than for the best baseline at the same distortion. Prior-relative advantage, which measures expected-error reduction, shows the other side of the trade-off: \AvgCaseSentence{}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{frontier}
+\caption{Worst-case 200\,m disclosure $\max_{o,h}P(\B(h,200)\mid o)$ under the design prior $\pi$, the quantity the cap bounds, against expected distortion under the test prior. Lower-left is better. Manhattan is omitted: its check-ins serve only the certification experiments at $\eta=0$ (Table~\ref{tab:cert}), where they test the solver on the densest graph, and we ran neither $\eta=200$ nor the baselines there.}\label{fig:frontier}
+\end{figure}
+
+\subsection{Optimal geo-indistinguishability}
+\input{tab_optgeo}
+\OptGeoSentence{}
+
+\AvgLPSentence{}
+
+\subsection{Prior shift}\label{sec:shift}
+\PriorShiftSentence{} \RobustSentence{} \RhoSentence{} \ReestSentence{} \DPPriorSentence{}
+
+\subsection{Trajectory adversaries}
+\input{tab_traj}
+\TrajSentence{}
+
+\input{tab_online}
+\OnlineSentence{}
+
+\subsection{Identification}
+\IdentSentence{}
+
+\subsection{Cost to traffic analytics}
+\DownstreamSentence{} The cap is a per-report statement, and the minimum-distortion mechanism under it is not designed to preserve aggregates. An operator who needs both should not compute fine-grained statistics from \ROCAP{} releases but publish them on a separate channel, for example as a DP histogram of the kind we use for $\pi$ (Section~\ref{sec:results}); the per-report channel is where the cap is the binding requirement.
+
+\subsection{Scalability}
+\ScaleSentence{}
+
+%% =====================================================================
+\section{Discussion and Limitations}\label{sec:discussion}
+%% =====================================================================
+\textbf{What the cap does and does not promise.} The cap is a statement about the posterior of an adversary who holds the designer's prior. An adversary with sharper side information about an individual, for example the user's home, can exceed $\gamma$; differential privacy is the appropriate notion when such adversaries must be covered, and the GeoGI guarantee of GEM remains valid against them. The two can be combined: adding the GeoGI constraints of Bordenabe \emph{et al.}~\cite{bordenabe2014} to \eqref{eq:lp} keeps the problem linear, needs only $O(|E||V|)$ constraints on a road graph, and costs the distortion reported in Table~\ref{tab:optgeo}; the support restriction that makes \ROCAP{} scale is not available for it, because GeoGI forces every release to have positive probability from every location.
+
+\textbf{Sequences and identification.} The cap is per report. Over $T$ reports the joint posterior of a moving user concentrates, as composition degrades DP, and our results show the consequence plainly: against smoothing and second-order adversaries \ROCAP{} has no consistent advantage over GEM at equal distortion (less private on GeoLife, more on T-Drive), and spatially smoother noise (planar Laplace with remapping) does best. Trip re-identification varies by a few points between mechanisms, and \ROCAP{} is the most re-identifiable non-degenerate mechanism in two of three cities. Against home inference, which combines many releases of mostly one location, \ROCAP{} gives the lowest success in every city even for a likelihood adversary, but the margin is significant only on the largest dataset. Online \ROCAP{} removes this gap for filtering adversaries at the price of one small LP per report. Its guarantee is tied to the models it is solved against: the single-model variant (Proposition~\ref{prop:online}) leaves second-order filtering largely unprotected, while the robust variant (Proposition~\ref{prop:robust-online}) covers a finite class and every Bayesian mixture of it, at a higher distortion and a per-report LP several times larger (Table~\ref{tab:online}). It gives no guarantee against a model outside the class or against a smoother that uses later releases, and \OnlineSmoothClause{}. A guarantee against smoothing, which uses later releases, would constrain products of mechanisms and is no longer linear; we regard it as the main open problem.
+
+\textbf{Prior estimation and drift.} $\pi$ must be estimated by the operator from historical data, which is itself sensitive, so in deployment it should come from a DP histogram; Section~\ref{sec:results} measures the cost of doing so. The cap is only as good as that estimate. Proposition~\ref{prop:robust} covers bounded misspecification at a measurable price in distortion, but our temporal splits show drift that no feasible $\rho$ covers. The design prior is the training-period visit frequency with an additive floor of $10^{-9}$, so it has full support and the proposition applies formally; vertices that were almost unvisited in training and become busy, however, have weight ratios far beyond any $\rho$ for which the cap is feasible. On GeoLife, where the active users change between periods, an adversary who knows the current prior gains as much from \ROCAP{} as from the baselines. Re-estimating $\pi$ from the most recent data narrows this gap on the drifting datasets but does not close it, and on GeoLife it costs half again in distortion (Section~\ref{sec:shift}). The cap is therefore a guarantee relative to the operator's current estimate, and its value in deployment depends on how stable the population is between re-estimations; a DP estimate of a drifting prior, and of $T$ for the online variant, which we assume public, is left open.
+
+\textbf{Computation.} The LP is solved once per city and parameter, offline; on-device release is a table lookup. Solve time grows superlinearly in $|V|$ (Section~\ref{sec:results}); larger networks can be handled with the exact decomposition of Proposition~\ref{prop:decomp}, whose cost in distortion the certificate measures.
+
+%% =====================================================================
+\section{Conclusion}\label{sec:conclusion}
+%% =====================================================================
+When error and distortion share a metric, the expected-error objective of optimal location obfuscation is attained by a mechanism that reveals the exact location with constant probability, so it should not be used alone to design or rank mechanisms. A posterior disclosure cap is a guarantee an operator can state, it has exact feasibility and composition properties under post-processing, mixtures and decomposition, and its distortion-optimal mechanism can be computed and certified on city-scale road networks. Solved online on the predictive priors of a class of filtering adversaries, the same LP gives a per-step guarantee against every model in the class and every Bayesian mixture of them. Extending it to smoothing adversaries without losing linearity, and estimating the transition model under differential privacy, are the main open problems. Code and data processing scripts are available from the authors.
+
+
+\begin{thebibliography}{99}
+\input{refs}
+\end{thebibliography}
+
+\end{document}

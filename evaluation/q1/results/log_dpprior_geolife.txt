@@ -1,0 +1,8 @@
+geolife rho covering 50% of test mass (train->test): 2.13
+geolife rho covering 90% of test mass (train->test): 7.43
+geolife rho covering 99% of test mass (train->test): 36.26
+geolife None 0.0 0.2 U=474 worst(true)=0.806 tail2g(true)=0.087 tail2g(test)=0.076 L1=0.51
+geolife None 0.02 0.2 U=467 worst(true)=1.000 tail2g(true)=0.090 tail2g(test)=0.082 L1=0.51
+geolife 10.0 0.0 0.2 U=1906 worst(true)=1.000 tail2g(true)=0.301 tail2g(test)=0.276 L1=1.04
+geolife 10.0 0.02 0.2 U=413 worst(true)=1.000 tail2g(true)=0.381 tail2g(test)=0.413 L1=1.02
+geolife 1.0 0.02 0.2 U=361 worst(true)=1.000 tail2g(true)=0.776 tail2g(test)=0.738 L1=1.54

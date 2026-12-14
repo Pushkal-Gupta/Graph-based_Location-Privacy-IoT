@@ -1,0 +1,21 @@
+\begin{table*}[t]\centering\caption{Sequence, identification and analytics results at equal distortion: every mechanism is matched to the training-prior distortion of \ROCAP{} with $\eta=200$\,m, $\gamma=0.1$. Adversary errors in metres (higher is more private); best: the strongest of the four sequence attacks; POI$_{200}$: home-inference success within 200\,m of the stronger of the pooling and likelihood adversaries (Section~\ref{sec:results}; the coin row uses the pooling adversary); re-id: top-1 re-identification rate; cap$_0$: worst-case exact-location posterior; JSD: visit-density divergence; OD: relative $\ell_1$ error of the origin--destination matrix.}\label{tab:traj}
+\TabFont\setlength{\tabcolsep}{2.4pt}\begin{tabular}{llrrrrrrrrrr}\toprule
+Dataset & Mechanism & filter & smooth & Viterbi & 2nd-order & best & POI$_{200}$ & re-id & cap$_0$ & JSD & OD\\\midrule
+Beijing (GeoLife) & \ROCAP{} & 455 & 311 & 331 & 287 & \textbf{287} & 0.34 & 0.245 & 0.10 & 0.529 & 0.81\\
+Beijing (GeoLife) & GEM & 486 & 331 & 416 & 316 & \textbf{316} & 0.54 & 0.230 & 1.00 & 0.266 & 0.52\\
+Beijing (GeoLife) & GEM+remap & 569 & 401 & 500 & 379 & \textbf{379} & 0.35 & 0.210 & 1.00 & 0.357 & 0.70\\
+Beijing (GeoLife) & PL-proj+remap & 615 & 459 & 588 & 434 & \textbf{434} & 0.40 & 0.210 & 0.66 & 0.412 & 0.67\\
+Beijing (GeoLife) & coin & 156 & 64 & 78 & 69 & \textbf{64} & 0.88 & 0.313 & 1.00 & 0.089 & 0.45\\
+\midrule
+Beijing (T-Drive) & \ROCAP{} & 537 & 466 & 646 & 543 & \textbf{466} & 0.20 & 0.069 & 0.10 & 0.476 & 0.40\\
+Beijing (T-Drive) & GEM & 519 & 441 & 593 & 520 & \textbf{441} & 0.32 & 0.061 & 0.99 & 0.270 & 0.33\\
+Beijing (T-Drive) & GEM+remap & 571 & 480 & 655 & 552 & \textbf{480} & 0.24 & 0.067 & 0.99 & 0.271 & 0.34\\
+Beijing (T-Drive) & PL-proj+remap & 583 & 506 & 686 & 594 & \textbf{506} & 0.26 & 0.060 & 0.73 & 0.320 & 0.30\\
+Beijing (T-Drive) & coin & 197 & 111 & 141 & 144 & \textbf{111} & 0.79 & 0.096 & 1.00 & 0.058 & 0.37\\
+\midrule
+Porto (taxi) & \ROCAP{} & 558 & 385 & 503 & 354 & \textbf{354} & 0.50 & 0.017 & 0.10 & 0.549 & 0.33\\
+Porto (taxi) & GEM & 512 & 356 & 386 & 348 & \textbf{348} & 0.53 & 0.022 & 1.00 & 0.165 & 0.26\\
+Porto (taxi) & GEM+remap & 574 & 404 & 560 & 391 & \textbf{391} & 0.61 & 0.018 & 1.00 & 0.272 & 0.23\\
+Porto (taxi) & PL-proj+remap & 602 & 464 & 596 & 446 & \textbf{446} & 0.57 & 0.022 & 0.82 & 0.300 & 0.19\\
+Porto (taxi) & coin & 202 & 84 & 102 & 100 & \textbf{84} & 0.84 & 0.035 & 1.00 & 0.111 & 0.32\\
+\bottomrule\end{tabular}\end{table*}

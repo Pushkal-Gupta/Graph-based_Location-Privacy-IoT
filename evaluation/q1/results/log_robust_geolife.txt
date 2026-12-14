@@ -1,0 +1,1 @@
+geolife gamma=0.1 rho=1.25 gamma'=0.0664: U=1020 cap200 train=0.066 test=0.947 succ200_test=0.054

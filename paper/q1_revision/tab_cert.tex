@@ -1,0 +1,25 @@
+\begin{table}[t]\centering\caption{Certified optimality of \ROCAP{} on full city graphs ($K=40$). $U_S$: distortion of the returned mechanism; $L$: certified lower bound on the global optimum over all $|V|^2$ variables (Theorem~\ref{thm:cert}). Distances in metres. time: wall-clock seconds of the solve (support restriction, row and column generation and certificate) measured while other experiments shared the machine; for instances re-solved to reach the gap tolerance it is the sum of both solves, so it is an upper bound on one solve.}\label{tab:cert}
+\small\setlength{\tabcolsep}{2.2pt}\begin{tabular}{lrrrrrr}\toprule
+Dataset & $\eta$ & $\gamma$ & $U_S$ & $L$ & gap & time\\\midrule
+Beijing (GeoLife) & 0 & 0.05 & 1045 & 1045 & 0.02\% & 1668\\
+Beijing (GeoLife) & 0 & 0.10 & 686 & 686 & 0.04\% & 520\\
+Beijing (GeoLife) & 0 & 0.20 & 417 & 417 & 0.00\% & 92\\
+Beijing (GeoLife) & 200 & 0.05 & 1202 & 1197 & 0.47\% & n/r$^\dagger$\\
+Beijing (GeoLife) & 200 & 0.10 & 792 & 788 & 0.48\% & 530\\
+Beijing (GeoLife) & 200 & 0.20 & 483 & 483 & 0.03\% & 222\\
+Beijing (T-Drive) & 0 & 0.05 & 858 & 858 & 0.00\% & 1625\\
+Beijing (T-Drive) & 0 & 0.10 & 582 & 582 & 0.00\% & 689\\
+Beijing (T-Drive) & 0 & 0.20 & 377 & 377 & 0.02\% & 90\\
+Beijing (T-Drive) & 200 & 0.05 & 951 & 949 & 0.19\% & 6087\\
+Beijing (T-Drive) & 200 & 0.10 & 642 & 641 & 0.10\% & 620\\
+Beijing (T-Drive) & 200 & 0.20 & 418 & 418 & 0.04\% & 105\\
+Porto (taxi) & 0 & 0.05 & 981 & 980 & 0.02\% & 983\\
+Porto (taxi) & 0 & 0.10 & 662 & 662 & 0.01\% & 305\\
+Porto (taxi) & 0 & 0.20 & 439 & 438 & 0.26\% & 24\\
+Porto (taxi) & 200 & 0.05 & 1044 & 1041 & 0.33\% & 2369\\
+Porto (taxi) & 200 & 0.10 & 706 & 706 & 0.02\% & 353\\
+Porto (taxi) & 200 & 0.20 & 473 & 471 & 0.44\% & 31\\
+Manhattan (Foursquare) & 0 & 0.05 & 395 & 394 & 0.26\% & 11674\\
+Manhattan (Foursquare) & 0 & 0.10 & 253 & 253 & 0.01\% & 459\\
+Manhattan (Foursquare) & 0 & 0.20 & 154 & 154 & 0.08\% & 62\\
+\bottomrule\end{tabular}\\[2pt]{\footnotesize $^\dagger$Not reported: this instance was re-solved after its first solve, and the logged value is not a clean measurement of either solve.}\end{table}

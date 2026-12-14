@@ -1,0 +1,2 @@
+nyc ROCAP-eta0 0.05 gap 93.04% -> 0.26%
+nyc ROCAP-eta0 0.3 gap 1.51% -> 0.00%

@@ -1,0 +1,39 @@
+\begin{table}[t]\centering\caption{Optimal mechanisms on central subgraphs where the full $|V|^2$ LP is solvable ($\eta=200$\,m). OPT-GeoGI: distortion-optimal $\epsilon$-GeoGI LP~\cite{bordenabe2014} on the road graph; CAP+GeoGI: \ROCAP{} with the GeoGI constraints of the matched $\epsilon$ added. Baselines matched to the distortion $U$ of \ROCAP{}. worst: $\max_{o,h}P(\B(h,\eta)\mid o)$; $>\tau$: probability of a release whose largest posterior ball mass exceeds $\tau=0.2$ for $\gamma=0.1$ and $\tau=0.5$ otherwise (adversary holding the design prior / the test prior); succ: 200\,m success.}\label{tab:optgeo}
+\footnotesize\setlength{\tabcolsep}{2.5pt}\resizebox{\columnwidth}{!}{\begin{tabular}{llrrrrr}\toprule
+City, $\gamma$ & Mechanism & $U$ & worst & $>\tau$ & succ & $\epsilon$ (1/km)\\\midrule
+Porto (150), 0.1 & \ROCAP{} & 587 & 0.10 & 0.00/0.00 & 0.096 & --\\
+ & GEM & 587 & 0.71 & 0.65/0.64 & 0.280 & 5.5\\
+ & GEM+remap & 587 & 0.66 & 0.42/0.44 & 0.248 & 5.2\\
+ & OPT-GeoGI & 587 & 0.52 & 0.57/0.55 & 0.248 & 2.4\\
+ & CAP+GeoGI & 763 & 0.10 & 0.00/0.00 & 0.103 & 2.4\\
+\midrule
+Porto (150), 0.2 & \ROCAP{} & 372 & 0.20 & 0.00/0.00 & 0.201 & --\\
+ & GEM & 372 & 0.84 & 0.29/0.29 & 0.413 & 7.7\\
+ & GEM+remap & 372 & 0.83 & 0.30/0.25 & 0.391 & 7.5\\
+ & OPT-GeoGI & 372 & 0.74 & 0.23/0.22 & 0.394 & 3.6\\
+ & CAP+GeoGI & 495 & 0.20 & 0.00/0.00 & 0.195 & 3.6\\
+\midrule
+T-Drive (150), 0.3 & \ROCAP{} & 542 & 0.30 & 0.00/0.26 & 0.371 & --\\
+ & GEM & 541 & 0.98 & 0.39/0.24 & 0.361 & 5.6\\
+ & GEM+remap & 541 & 0.95 & 0.32/0.08 & 0.268 & 4.7\\
+ & OPT-GeoGI & 541 & 0.79 & 0.30/0.20 & 0.240 & 2.2\\
+ & CAP+GeoGI & 782 & 0.30 & 0.00/0.00 & 0.182 & 2.2\\
+\midrule
+T-Drive (150), 0.4 & \ROCAP{} & 447 & 0.40 & 0.00/0.53 & 0.315 & --\\
+ & GEM & 447 & 0.99 & 0.44/0.32 & 0.424 & 6.6\\
+ & GEM+remap & 447 & 0.98 & 0.37/0.13 & 0.327 & 5.5\\
+ & OPT-GeoGI & 447 & 0.87 & 0.31/0.24 & 0.307 & 2.6\\
+ & CAP+GeoGI & 645 & 0.40 & 0.00/0.03 & 0.270 & 2.6\\
+\midrule
+GeoLife (150), 0.2 & \ROCAP{} & 512 & 0.20 & 0.00/0.12 & 0.165 & --\\
+ & GEM & 512 & 0.93 & 0.28/0.26 & 0.371 & 5.6\\
+ & GEM+remap & 512 & 0.91 & 0.23/0.08 & 0.310 & 4.8\\
+ & OPT-GeoGI & 512 & 0.79 & 0.30/0.20 & 0.323 & 2.2\\
+ & CAP+GeoGI & 723 & 0.20 & 0.00/0.00 & 0.181 & 2.2\\
+\midrule
+GeoLife (150), 0.3 & \ROCAP{} & 344 & 0.30 & 0.00/0.16 & 0.320 & --\\
+ & GEM & 344 & 0.96 & 0.50/0.43 & 0.490 & 7.5\\
+ & GEM+remap & 344 & 0.95 & 0.44/0.31 & 0.423 & 6.6\\
+ & OPT-GeoGI & 344 & 0.91 & 0.40/0.40 & 0.434 & 3.1\\
+ & CAP+GeoGI & 486 & 0.30 & 0.00/0.05 & 0.256 & 3.1\\
+\bottomrule\end{tabular}}\end{table}

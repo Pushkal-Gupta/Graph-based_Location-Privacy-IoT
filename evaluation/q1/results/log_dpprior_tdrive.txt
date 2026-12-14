@@ -1,0 +1,8 @@
+tdrive rho covering 50% of test mass (train->test): 1.29
+tdrive rho covering 90% of test mass (train->test): 2.08
+tdrive rho covering 99% of test mass (train->test): 7.65
+tdrive None 0.0 0.2 U=400 worst(true)=0.894 tail2g(true)=0.059 tail2g(test)=0.064 L1=0.21
+tdrive None 0.02 0.2 U=397 worst(true)=1.000 tail2g(true)=0.061 tail2g(test)=0.066 L1=0.20
+tdrive 10.0 0.0 0.2 U=428 worst(true)=0.975 tail2g(true)=0.063 tail2g(test)=0.067 L1=0.22
+tdrive 10.0 0.02 0.2 U=396 worst(true)=1.000 tail2g(true)=0.064 tail2g(test)=0.070 L1=0.21
+tdrive 1.0 0.02 0.2 U=384 worst(true)=1.000 tail2g(true)=0.134 tail2g(test)=0.152 L1=0.35

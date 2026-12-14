@@ -1,0 +1,48 @@
+[porto] mobility built in 277s: split 2014-03-18, 853727 train / 364459 test trips
+ROCAP-eta0 0.05 U=992 err=992 adv=0.707 cap0=0.050 cap200=0.200
+ROCAP-eta0 0.075 U=787 err=787 adv=0.768 cap0=0.075 cap200=0.300
+ROCAP-eta0 0.1 U=669 err=669 adv=0.803 cap0=0.100 cap200=0.400
+ROCAP-eta0 0.15 U=529 err=529 adv=0.844 cap0=0.150 cap200=0.600
+ROCAP-eta0 0.2 U=444 err=444 adv=0.869 cap0=0.200 cap200=0.800
+ROCAP-eta0 0.3 U=336 err=336 adv=0.901 cap0=0.300 cap200=1.000
+ROCAP-eta0 0.5 U=237 err=238 adv=0.930 cap0=0.500 cap200=1.000
+ROCAP-eta200 0.05 U=1056 err=1056 adv=0.689 cap0=0.050 cap200=0.050
+ROCAP-eta200 0.075 U=843 err=843 adv=0.751 cap0=0.075 cap200=0.075
+ROCAP-eta200 0.1 U=714 err=714 adv=0.789 cap0=0.100 cap200=0.100
+ROCAP-eta200 0.15 U=565 err=565 adv=0.833 cap0=0.150 cap200=0.150
+ROCAP-eta200 0.2 U=476 err=476 adv=0.860 cap0=0.200 cap200=0.200
+ROCAP-eta200 0.3 U=366 err=366 adv=0.892 cap0=0.300 cap200=0.300
+ROCAP-eta200 0.5 U=269 err=268 adv=0.921 cap0=0.500 cap200=0.500
+GEM 0.0005 U=6402 err=3176 adv=0.063 cap0=0.118 cap200=0.118
+GEM+remap 0.0005 U=3176 err=3176 adv=0.063 cap0=0.048 cap200=0.048
+GEM 0.001 U=4104 err=2707 adv=0.202 cap0=0.401 cap200=0.401
+GEM+remap 0.001 U=2707 err=2707 adv=0.202 cap0=0.401 cap200=0.401
+GEM 0.002 U=2100 err=1771 adv=0.478 cap0=0.761 cap200=0.761
+GEM+remap 0.002 U=1771 err=1771 adv=0.478 cap0=0.761 cap200=0.761
+GEM 0.004 U=943 err=864 adv=0.745 cap0=0.994 cap200=0.994
+GEM+remap 0.004 U=864 err=864 adv=0.745 cap0=0.994 cap200=0.994
+GEM 0.008 U=313 err=299 adv=0.912 cap0=1.000 cap200=1.000
+GEM+remap 0.008 U=299 err=299 adv=0.912 cap0=1.000 cap200=1.000
+GEM 0.016 U=71 err=70 adv=0.979 cap0=1.000 cap200=1.000
+GEM+remap 0.016 U=70 err=70 adv=0.979 cap0=1.000 cap200=1.000
+PL-proj 0.001 U=3173 err=2132 adv=0.371 cap0=0.697 cap200=0.697
+PL-proj+remap 0.001 U=2132 err=2132 adv=0.371 cap0=0.577 cap200=0.577
+PL-proj 0.002 U=1847 err=1370 adv=0.596 cap0=0.603 cap200=0.603
+PL-proj+remap 0.002 U=1370 err=1370 adv=0.596 cap0=0.492 cap200=0.492
+PL-proj 0.004 U=1060 err=832 adv=0.755 cap0=0.714 cap200=0.755
+PL-proj+remap 0.004 U=832 err=832 adv=0.755 cap0=0.714 cap200=0.753
+PL-proj 0.008 U=556 err=471 adv=0.861 cap0=0.955 cap200=0.964
+PL-proj+remap 0.008 U=471 err=471 adv=0.861 cap0=0.955 cap200=0.961
+PL-proj 0.016 U=231 err=211 adv=0.938 cap0=1.000 cap200=1.000
+PL-proj+remap 0.016 U=211 err=211 adv=0.938 cap0=0.997 cap200=1.000
+Traceback (most recent call last):
+  File "/Users/pushkalgupta/Desktop/graph-based-location-privacy-iot/evaluation/q1/run_snapshot.py", line 91, in <module>
+  File "/Users/pushkalgupta/Desktop/graph-based-location-privacy-iot/evaluation/q1/run_snapshot.py", line 84, in main
+    emit(evaluate("coin", p, coin(D, pi, p), d))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/pushkalgupta/Desktop/graph-based-location-privacy-iot/evaluation/q1/run_snapshot.py", line 38, in evaluate
+    m = snapshot_metrics(M, pi, D, radii=(0, 200, 500), prior_eval=pe)
+  File "/Users/pushkalgupta/Desktop/graph-based-location-privacy-iot/evaluation/q1/core.py", line 160, in snapshot_metrics
+    """
+    
+ValueError: setting an array element with a sequence. The requested array has an inhomogeneous shape after 2 dimensions. The detected shape was (2, 3455) + inhomogeneous part.

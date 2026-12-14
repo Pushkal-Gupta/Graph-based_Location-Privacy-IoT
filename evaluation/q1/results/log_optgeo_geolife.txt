@@ -1,0 +1,1 @@
+geolife: n=300 |E|=435 kappa=0.068

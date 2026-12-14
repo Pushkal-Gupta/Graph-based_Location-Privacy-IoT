@@ -1,0 +1,47 @@
+ROCAP-eta0 0.05 U=849 err=848 adv=0.855 cap0=0.050 cap200=0.239
+ROCAP-eta0 0.075 U=682 err=682 adv=0.884 cap0=0.075 cap200=0.338
+ROCAP-eta0 0.1 U=581 err=580 adv=0.901 cap0=0.100 cap200=0.400
+ROCAP-eta0 0.15 U=457 err=456 adv=0.922 cap0=0.150 cap200=0.600
+ROCAP-eta0 0.2 U=378 err=378 adv=0.935 cap0=0.200 cap200=0.800
+ROCAP-eta0 0.3 U=282 err=282 adv=0.952 cap0=0.300 cap200=1.000
+ROCAP-eta0 0.5 U=208 err=196 adv=0.967 cap0=0.500 cap200=1.000
+ROCAP-eta200 0.05 U=943 err=942 adv=0.839 cap0=0.050 cap200=0.050
+ROCAP-eta200 0.075 U=755 err=754 adv=0.871 cap0=0.075 cap200=0.075
+ROCAP-eta200 0.1 U=642 err=641 adv=0.891 cap0=0.100 cap200=0.100
+ROCAP-eta200 0.15 U=507 err=506 adv=0.914 cap0=0.150 cap200=0.150
+ROCAP-eta200 0.2 U=422 err=421 adv=0.928 cap0=0.200 cap200=0.200
+ROCAP-eta200 0.3 U=315 err=315 adv=0.946 cap0=0.300 cap200=0.300
+ROCAP-eta200 0.5 U=224 err=235 adv=0.960 cap0=0.500 cap200=0.500
+GEM 0.0005 U=5664 err=4844 adv=0.173 cap0=0.079 cap200=0.079
+GEM+remap 0.0005 U=4844 err=4844 adv=0.173 cap0=0.069 cap200=0.069
+GEM 0.001 U=3624 err=3307 adv=0.435 cap0=0.225 cap200=0.225
+GEM+remap 0.001 U=3307 err=3307 adv=0.435 cap0=0.164 cap200=0.164
+GEM 0.002 U=2006 err=1844 adv=0.685 cap0=0.722 cap200=0.722
+GEM+remap 0.002 U=1844 err=1844 adv=0.685 cap0=0.722 cap200=0.722
+GEM 0.004 U=973 err=902 adv=0.846 cap0=0.969 cap200=0.969
+GEM+remap 0.004 U=902 err=902 adv=0.846 cap0=0.969 cap200=0.969
+GEM 0.008 U=365 err=346 adv=0.941 cap0=0.999 cap200=0.999
+GEM+remap 0.008 U=346 err=346 adv=0.941 cap0=0.999 cap200=0.999
+GEM 0.016 U=92 err=88 adv=0.985 cap0=1.000 cap200=1.000
+GEM+remap 0.016 U=88 err=88 adv=0.985 cap0=1.000 cap200=1.000
+PL-proj 0.001 U=2752 err=2346 adv=0.599 cap0=0.378 cap200=0.378
+PL-proj+remap 0.001 U=2346 err=2346 adv=0.599 cap0=0.268 cap200=0.268
+PL-proj 0.002 U=1569 err=1331 adv=0.773 cap0=0.676 cap200=0.676
+PL-proj+remap 0.002 U=1331 err=1331 adv=0.773 cap0=0.503 cap200=0.503
+PL-proj 0.004 U=902 err=750 adv=0.872 cap0=0.890 cap200=0.890
+PL-proj+remap 0.004 U=750 err=750 adv=0.872 cap0=0.704 cap200=0.704
+PL-proj 0.008 U=498 err=413 adv=0.930 cap0=0.985 cap200=0.985
+PL-proj+remap 0.008 U=413 err=413 adv=0.930 cap0=0.920 cap200=0.920
+PL-proj 0.016 U=233 err=200 adv=0.966 cap0=1.000 cap200=1.000
+PL-proj+remap 0.016 U=200 err=200 adv=0.966 cap0=1.000 cap200=1.000
+Traceback (most recent call last):
+  File "/Users/pushkalgupta/Desktop/graph-based-location-privacy-iot/evaluation/q1/run_snapshot.py", line 91, in <module>
+  File "/Users/pushkalgupta/Desktop/graph-based-location-privacy-iot/evaluation/q1/run_snapshot.py", line 84, in main
+    emit(evaluate("coin", p, coin(D, pi, p), d))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/pushkalgupta/Desktop/graph-based-location-privacy-iot/evaluation/q1/run_snapshot.py", line 38, in evaluate
+    m = snapshot_metrics(M, pi, D, radii=(0, 200, 500), prior_eval=pe)
+  File "/Users/pushkalgupta/Desktop/graph-based-location-privacy-iot/evaluation/q1/core.py", line 160, in snapshot_metrics
+    """
+    
+ValueError: setting an array element with a sequence. The requested array has an inhomogeneous shape after 2 dimensions. The detected shape was (2, 3154) + inhomogeneous part.

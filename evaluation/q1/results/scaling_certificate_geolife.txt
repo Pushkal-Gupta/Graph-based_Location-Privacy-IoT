@@ -1,0 +1,6 @@
+800 0.0 highs-ds gamma=0.100 U=714.1 LB=714.1 gap=-0.00% cap=0.1000 20.6s
+800 200.0 highs-ds gamma=0.100 U=828.9 LB=825.7 gap=0.38% cap=0.1000 19.9s
+1600 0.0 highs-ds gamma=0.100 U=698.9 LB=698.6 gap=0.04% cap=0.1000 80.8s
+1600 200.0 highs-ds gamma=0.100 U=808.5 LB=805.0 gap=0.43% cap=0.1000 103.1s
+3154 0.0 highs-ds gamma=0.100 U=686.3 LB=686.1 gap=0.04% cap=0.1000 296.6s
+3154 200.0 highs-ds gamma=0.100 U=792.3 LB=787.4 gap=0.61% cap=0.1000 318.8s

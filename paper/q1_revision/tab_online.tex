@@ -1,0 +1,22 @@
+\begin{table*}[t]\centering\caption{Online \ROCAP{} on 40 held-out trips per setting ($\eta=200$\,m, up to 30 reports per trip). Robust online \ROCAP{} (Proposition~\ref{prop:robust-online}) caps the three models of its class; the single-model variant (Proposition~\ref{prop:online}) caps only the design model. GEM, GEM+remap and GEM with adaptive remapping (to the posterior median under $p_t$) are matched to the distortion $U$ of the robust variant. $\gamma_t{=}\gamma$: share of reports at which the design model's cap level equals the target; p90: 90th percentile of the largest cap level over the class. $>\!2\gamma$: share of reports after which the adversary's filtering posterior puts more than $2\gamma$ in some 200\,m ball, for the three adversaries in the class (design: first-order, $\lambda=0.05$; $\lambda=0.25$; second-order) and one outside it (second-order, different smoothing). err$_s$: smoothing error (m); s: median LP time per report (s).}\label{tab:online}
+\TabFont\setlength{\tabcolsep}{3.5pt}\begin{tabular}{llrrrrrrrrr}\toprule
+ & & & & & \multicolumn{4}{c}{$>\!2\gamma$} & & \\\cmidrule(lr){6-9}
+Data, $\gamma$ & Mechanism & $U$ & $\gamma_t{=}\gamma$ & p90 & design & $\lambda{=}0.25$ & 2nd-order & outside & err$_s$ & s\\\midrule
+Porto, 0.2 & robust online \ROCAP{} & 769 & 86\% & 0.25 & 5\% & 0\% & 5\% & 5\% & 530 & 21.9\\
+ & single-model online & 636 & 80\% & 0.32 & 4\% & 1\% & 15\% & 21\% & 435 & 3.2\\
+ & GEM & 762 & -- & -- & 33\% & 27\% & 39\% & 40\% & 362 & --\\
+ & GEM+remap & 724 & -- & -- & 24\% & 19\% & 28\% & 30\% & 436 & --\\
+ & GEM+ad.\ remap & 767 & -- & -- & 19\% & 10\% & 21\% & 20\% & 571 & --\\
+\midrule
+T-Drive, 0.2 & robust online \ROCAP{} & 562 & 99\% & 0.20 & 0\% & 0\% & 0\% & 7\% & 524 & 30.0\\
+ & single-model online & 457 & 99\% & 0.27 & 0\% & 1\% & 27\% & 41\% & 437 & 5.6\\
+ & GEM & 539 & -- & -- & 33\% & 28\% & 39\% & 42\% & 424 & --\\
+ & GEM+remap & 568 & -- & -- & 27\% & 22\% & 35\% & 37\% & 492 & --\\
+ & GEM+ad.\ remap & 554 & -- & -- & 31\% & 24\% & 38\% & 39\% & 495 & --\\
+\midrule
+GeoLife, 0.2 & robust online \ROCAP{} & 1219 & 67\% & 0.30 & 0\% & 0\% & 0\% & 4\% & 1023 & 18.4\\
+ & single-model online & 624 & 53\% & 0.40 & 0\% & 1\% & 24\% & 36\% & 461 & 1.5\\
+ & GEM & 1241 & -- & -- & 17\% & 8\% & 23\% & 25\% & 529 & --\\
+ & GEM+remap & 1252 & -- & -- & 8\% & 3\% & 13\% & 15\% & 575 & --\\
+ & GEM+ad.\ remap & 1225 & -- & -- & 2\% & 0\% & 3\% & 4\% & 822 & --\\
+\bottomrule\end{tabular}\end{table*}

@@ -1,0 +1,8 @@
+porto rho covering 50% of test mass (train->test): 1.07
+porto rho covering 90% of test mass (train->test): 1.19
+porto rho covering 99% of test mass (train->test): 2.20
+porto None 0.0 0.2 U=476 worst(true)=0.507 tail2g(true)=0.000 tail2g(test)=0.000 L1=0.05
+porto None 0.02 0.2 U=473 worst(true)=0.896 tail2g(true)=0.001 tail2g(test)=0.001 L1=0.07
+porto 10.0 0.0 0.2 U=673 worst(true)=0.993 tail2g(true)=0.051 tail2g(test)=0.053 L1=0.53
+porto 10.0 0.02 0.2 U=458 worst(true)=0.989 tail2g(true)=0.060 tail2g(test)=0.060 L1=0.54
+porto 1.0 0.02 0.2 U=429 worst(true)=1.000 tail2g(true)=0.330 tail2g(test)=0.330 L1=1.46

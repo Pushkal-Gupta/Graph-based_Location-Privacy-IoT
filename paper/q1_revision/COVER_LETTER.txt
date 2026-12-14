@@ -1,0 +1,37 @@
+To the Editor-in-Chief, Computers & Security
+
+Dear Editor,
+
+We submit the manuscript "Certified Near-Optimal Location Obfuscation on Road Networks under a Posterior Disclosure Cap" for consideration as a full-length research article in Computers & Security.
+
+The paper concerns location privacy for reports that are constrained to a road network, such as those from vehicles, phones and roadside sensors in a city. Its contributions are:
+
+1. A negative result. The classical Bayesian design objective for optimal location obfuscation maximises the expected error of an optimal adversary under a distortion budget. We show that on road networks this objective is degenerate: a mechanism that reveals the exact location with constant probability attains the optimum. The objective therefore cannot be used on its own to design or rank mechanisms.
+
+2. A new guarantee. We replace that objective with a posterior disclosure cap. For every released location and every guess, the probability that the user lies within eta metres of the guess is at most gamma. We prove the following properties:
+   - The cap is feasible exactly when gamma is at least the heaviest prior ball mass.
+   - It is preserved by post-processing and by hidden mixtures.
+   - Unlike geo-indistinguishability, it is preserved exactly by region decomposition.
+   - It tolerates bounded misspecification of the prior.
+
+3. A certified mechanism. ROCAP is the linear program that minimises expected shortest-path distortion subject to the cap. It comes with a Lagrangian certificate that bounds its optimality gap over all |V|^2 variables. Column generation closes that gap on real city graphs of 3,000 to 11,000 intersections.
+
+4. Per-step guarantees for sequences. Solved online for every report against a finite class of filtering-adversary models, the cap holds for every model in the class and for any Bayesian mixture of them. On held-out trips this sharply reduces how often filtering adversaries localise the user, at a higher distortion and a per-report LP cost that we report.
+
+5. An evaluation designed to show the guarantee's limits as well as its strengths:
+   - Four mobility datasets on the road networks of Beijing, Porto and Manhattan.
+   - Design on an earlier period and evaluation on a later one.
+   - Modern baselines (the graph exponential mechanism, planar Laplace, Bayesian remapping and spatial cloaking), all compared at equal distortion.
+   - Smoothing, Viterbi and second-order trajectory adversaries; home inference; trip re-identification; and traffic-analytics utility.
+
+   The cap gives a large reduction in worst-case and home-inference disclosure. Offline it gives no consistent advantage against sequence attacks or trip re-identification. Neither variant protects against smoothing adversaries that use later releases, and the guarantee holds relative to the operator's current prior estimate, with no margin when that prior drifts. We report each of these limits explicitly.
+
+The work fits the journal's scope in privacy-enhancing technologies and inference attacks. An earlier and substantially different version of this work was reviewed by IEEE Transactions on Mobile Computing (TMC-2026-08-3551) and not accepted. The present manuscript is a new paper:
+   - The design objective, the guarantee, the mechanism, the theory and the evaluation are all new.
+   - The reviewers' comments (metric validity, modern baselines, stronger adversaries, downstream utility, certification at full scale, and presentation) have each been addressed.
+   - A point-by-point account is available on request.
+
+The manuscript is not under consideration elsewhere.
+
+Sincerely,
+The authors

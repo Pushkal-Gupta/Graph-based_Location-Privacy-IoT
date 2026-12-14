@@ -1,0 +1,6 @@
+geolife ROCAP-eta0 0.2 gap 1.09% -> 0.00%
+geolife ROCAP-eta0 0.3 gap 5.95% -> 0.00%
+geolife ROCAP-eta200 0.05 gap 1.04% -> 0.47%
+geolife ROCAP-eta200 0.075 gap 0.70% -> 0.35%
+geolife ROCAP-eta200 0.2 gap 1.08% -> 0.03%
+geolife ROCAP-eta200 0.3 gap 5.20% -> 0.00%

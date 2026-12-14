@@ -1,0 +1,19 @@
+geolife: n=150 |E|=211 kappa=0.110
+  g=0.2 ROCAP      p=0.2 U=512 worst=0.20 tail0.2=0.00 testtail0.2=1.00 succ200=0.165 adv=0.727 eps_real=inf
+  g=0.2 GEM        p=0.005603 U=512 worst=0.93 tail0.2=0.92 testtail0.2=0.92 succ200=0.371 adv=0.737 eps_real=0.00483
+  g=0.2 GEM+remap  p=0.004848 U=512 worst=0.91 tail0.2=0.93 testtail0.2=0.77 succ200=0.310 adv=0.686 eps_real=0.00402
+  g=0.2 OPT-GeoGI  p=0.002212 U=512 worst=0.79 tail0.2=0.87 testtail0.2=0.76 succ200=0.323 adv=0.694 eps_real=0.00246
+  g=0.2 CAP+GeoGI  p=0.002212 U=723 worst=0.20 tail0.2=0.00 testtail0.2=0.74 succ200=0.181 adv=0.597 eps_real=0.00221
+  gamma 0.2 done in 442s
+  g=0.3 ROCAP      p=0.3 U=344 worst=0.30 tail0.2=1.00 testtail0.2=1.00 succ200=0.320 adv=0.808 eps_real=inf
+  g=0.3 GEM        p=0.007471 U=344 worst=0.96 tail0.2=0.97 testtail0.2=0.97 succ200=0.490 adv=0.821 eps_real=inf
+  g=0.3 GEM+remap  p=0.006623 U=344 worst=0.95 tail0.2=0.98 testtail0.2=0.98 succ200=0.423 adv=0.789 eps_real=0.00523
+  g=0.3 OPT-GeoGI  p=0.003079 U=344 worst=0.91 tail0.2=0.97 testtail0.2=0.94 succ200=0.434 adv=0.795 eps_real=inf
+  g=0.3 CAP+GeoGI  p=0.003079 U=486 worst=0.30 tail0.2=1.00 testtail0.2=0.92 succ200=0.256 adv=0.723 eps_real=inf
+  gamma 0.3 done in 313s
+  g=0.4 ROCAP      p=0.4 U=258 worst=0.40 tail0.2=1.00 testtail0.2=1.00 succ200=0.338 adv=0.853 eps_real=inf
+  g=0.4 GEM        p=0.008997 U=258 worst=0.97 tail0.2=1.00 testtail0.2=0.99 succ200=0.565 adv=0.866 eps_real=inf
+  g=0.4 GEM+remap  p=0.008138 U=258 worst=0.97 tail0.2=0.98 testtail0.2=0.99 succ200=0.504 adv=0.841 eps_real=inf
+  g=0.4 OPT-GeoGI  p=0.003856 U=258 worst=0.95 tail0.2=1.00 testtail0.2=0.99 succ200=0.505 adv=0.844 eps_real=inf
+  g=0.4 CAP+GeoGI  p=0.003856 U=360 worst=0.40 tail0.2=1.00 testtail0.2=0.99 succ200=0.347 adv=0.784 eps_real=inf
+  gamma 0.4 done in 240s

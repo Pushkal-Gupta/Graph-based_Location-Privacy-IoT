@@ -1,0 +1,12 @@
+{
+  "bbox": [
+    39.8,
+    40.1,
+    116.2,
+    116.5
+  ],
+  "utm_crs": "EPSG:32650",
+  "n_nodes": 11227,
+  "n_edges": 18161,
+  "consolidate_tolerance_m": 50
+}

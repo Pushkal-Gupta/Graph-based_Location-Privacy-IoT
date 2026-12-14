@@ -1,0 +1,6 @@
+porto gamma=0.1 rho=1.25 gamma'=0.0664: U=892 cap200 train=0.066 test=0.559 succ200_test=0.066
+porto gamma=0.1 rho=1.5 gamma'=0.0471: U=1079 cap200 train=0.047 test=0.446 succ200_test=0.048
+porto 0.1 2.0 gamma'=0.0270 <= kappa 0.0316: infeasible
+porto gamma=0.2 rho=1.25 gamma'=0.1379: U=587 cap200 train=0.138 test=0.966 succ200_test=0.138
+porto gamma=0.2 rho=1.5 gamma'=0.1000: U=706 cap200 train=0.100 test=0.700 succ200_test=0.099
+porto gamma=0.2 rho=2.0 gamma'=0.0588: U=955 cap200 train=0.059 test=0.925 succ200_test=0.058

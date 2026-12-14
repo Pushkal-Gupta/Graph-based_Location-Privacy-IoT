@@ -1,0 +1,9 @@
+ROCAP-eta0     matched 0/0.1: U=582 Utrips=555 filt=477 smooth=410 s2=496 poi200=0.10 reid=0.068 cap0=0.10
+GEM            matched 0/0.1: U=582 Utrips=583 filt=478 smooth=408 s2=493 poi200=0.22 reid=0.065 cap0=1.00
+GEM+remap      matched 0/0.1: U=582 Utrips=581 filt=523 smooth=443 s2=522 poi200=0.19 reid=0.070 cap0=0.99
+PL-proj+remap  matched 0/0.1: U=583 Utrips=587 filt=532 smooth=465 s2=547 poi200=0.18 reid=0.062 cap0=0.77
+ROCAP-eta200   matched 200/0.1: U=642 Utrips=624 filt=537 smooth=466 s2=543 poi200=0.09 reid=0.069 cap0=0.10
+GEM            matched 200/0.1: U=642 Utrips=638 filt=519 smooth=441 s2=520 poi200=0.20 reid=0.061 cap0=0.99
+GEM+remap      matched 200/0.1: U=642 Utrips=632 filt=571 smooth=480 s2=552 poi200=0.17 reid=0.067 cap0=0.99
+PL-proj+remap  matched 200/0.1: U=642 Utrips=643 filt=583 smooth=506 s2=594 poi200=0.16 reid=0.060 cap0=0.73
+coin           matched 200/0.1: U=642 Utrips=658 filt=197 smooth=111 s2=144 poi200=0.78 reid=0.096 cap0=1.00

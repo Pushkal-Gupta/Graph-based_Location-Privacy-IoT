@@ -1,0 +1,10 @@
+\begin{table}[t]\centering\caption{Overview of results.}\label{tab:overview}\small
+\setlength{\tabcolsep}{3pt}\begin{tabular}{p{0.31\columnwidth}p{0.62\columnwidth}}\toprule Question & Finding\\\midrule
+Is error maximisation a usable objective? & No: its optimum is attained by the coin mechanism (Prop.~\ref{prop:degenerate}).\\
+How close is \ROCAP{} to optimal? & Certified within 0.49\% on every full graph and $\gamma$.\\
+Disclosure at equal distortion? & No release above the cap, against 50--67\% of baseline releases above $2\gamma$ (design prior, $\gamma=0.1$); 200\,m success 1.8--3.8$\times$ lower than the best baseline.\\
+Does the cap bound sequence leakage? & Offline \ROCAP{}: no consistent advantage against the strongest sequence attack (Table~\ref{tab:traj}). Robust online \ROCAP{}: per-step cap against every model in its class; \RobRange{} of reports above $2\gamma$ against \RobBaseRange{} for the baselines; no guarantee against smoothing or models outside the class.\\
+Home inference and re-identification? & Lowest home-inference success; re-identification within a few points of the baselines, highest among them in two cities.\\
+Under prior shift? & Advantage largely kept on taxi data, lost when the user population changes (GeoLife); see the re-estimation results in Section~\ref{sec:shift}.\\
+Cost to analytics? & Zone density preserved; intersection density, hotspots and range counts least accurate under \ROCAP{} even after EM deconvolution, and OD matrices on raw releases.\\
+\bottomrule\end{tabular}\end{table}

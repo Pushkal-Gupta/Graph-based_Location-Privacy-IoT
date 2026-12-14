@@ -1,0 +1,5 @@
+- The max-error obfuscation optimum reveals the true location with fixed odds
+- A posterior disclosure cap bounds what any guess learns after each release
+- Road-network LP under the cap is certified near-optimal on full city graphs
+- At equal distortion, baseline releases exceed twice the cap far more often
+- Online variant caps a whole class of filtering adversaries on held-out trips
