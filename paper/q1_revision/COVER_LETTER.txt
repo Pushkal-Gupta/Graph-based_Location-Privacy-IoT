@@ -26,10 +26,7 @@ The paper concerns location privacy for reports that are constrained to a road n
 
    The cap gives a large reduction in worst-case and home-inference disclosure. Offline it gives no consistent advantage against sequence attacks or trip re-identification. Neither variant protects against smoothing adversaries that use later releases, and the guarantee holds relative to the operator's current prior estimate, with no margin when that prior drifts. We report each of these limits explicitly.
 
-The work fits the journal's scope in privacy-enhancing technologies and inference attacks. An earlier and substantially different version of this work was reviewed by IEEE Transactions on Mobile Computing (TMC-2026-08-3551) and not accepted. The present manuscript is a new paper:
-   - The design objective, the guarantee, the mechanism, the theory and the evaluation are all new.
-   - The reviewers' comments (metric validity, modern baselines, stronger adversaries, downstream utility, certification at full scale, and presentation) have each been addressed.
-   - A point-by-point account is available on request.
+The work fits the journal's scope in privacy-enhancing technologies and inference attacks.
 
 The manuscript is not under consideration elsewhere.
 

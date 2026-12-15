@@ -604,3 +604,39 @@ with open(os.path.join(PAP, "numbers.tex"), "w") as f:
     for k, v in macros.items():
         f.write(f"\\newcommand{{\\{k}}}{{{v}}}\n")
 print(json.dumps({k: (v if len(str(v)) < 60 else str(v)[:60] + "...") for k, v in macros.items()}, indent=1))
+
+# ---- re-estimation figure (reestimate.py)
+if re_:
+    dss = [ds for ds in ("porto", "tdrive", "geolife") if len([r for r in re_ if r["dataset"] == ds]) >= 9]
+    fig, axes = plt.subplots(1, len(dss), figsize=(3.2 * len(dss), 2.5), squeeze=False, sharey=True)
+    pst = {"static": ("#7f8c8d", "o", "training prior (static)"), "expanding": ("#e67e22", "s", "all earlier data (expanding)"),
+           "recent": ("#1b5e9e", "^", "most recent data (recent)")}
+    for ax, ds in zip(axes[0], dss):
+        for pol, (c, m, lab) in pst.items():
+            rr = sorted([r for r in re_ if r["dataset"] == ds and r["policy"] == pol], key=lambda r: r["chunk"])
+            ax.plot([r["chunk"] + 1 for r in rr], [100 * r["p_over_2x"] for r in rr], marker=m, color=c, ms=4, lw=1.4, label=lab)
+        ax.set_xticks([1, 2, 3]); ax.set_xlabel("test chunk (time order)", fontsize=7); ax.set_ylim(0, 102)
+        ax.set_title(CITY[ds], fontsize=8); ax.tick_params(labelsize=6); ax.grid(alpha=0.25, lw=0.5)
+    axes[0][0].set_ylabel("releases above $2\\gamma$ (%)", fontsize=7)
+    h, l = axes[0][0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=3, fontsize=6, frameon=False, bbox_to_anchor=(0.5, 1.0))
+    fig.tight_layout(rect=(0, 0, 1, 0.88)); fig.savefig(os.path.join(FIG, "reest.pdf")); plt.close(fig)
+
+# ---- online leakage figure (online_robust.py)
+if cmp:
+    fig, axes = plt.subplots(1, len(cmp), figsize=(3.2 * len(cmp), 2.6), squeeze=False, sharey=True)
+    mst = {"ROCAP-online-robust": ("#1b5e9e", "robust online RoCap"), "ROCAP-online": ("#8fbce6", "single-model online"),
+           "GEM": ("#c0392b", "GEM"), "GEM+remap": ("#e67e22", "GEM+remap"), "GEM+adaptive-remap": ("#8e44ad", "GEM+adaptive remap")}
+    adv = [("over_2g", "design"), ("over_2g_alt", "$\\lambda$=0.25"), ("over_2g_so", "2nd-order"), ("over_2g_sox", "outside")]
+    wb = 0.16
+    for ax, (ds, g, rows) in zip(axes[0], cmp):
+        for k, (m, (c, lab)) in enumerate(mst.items()):
+            xs = [i + (k - 2) * wb for i in range(len(adv))]
+            ax.bar(xs, [100 * rows[m][a] for a, _ in adv], width=wb * 0.9, color=c, label=lab)
+        ax.set_xticks(range(len(adv))); ax.set_xticklabels([n for _, n in adv], fontsize=6)
+        ax.set_title(f"{SH[ds]}, $\\gamma$={g:.1f}", fontsize=8); ax.tick_params(labelsize=6); ax.grid(axis="y", alpha=0.25, lw=0.5)
+        ax.set_xlabel("filtering adversary", fontsize=7)
+    axes[0][0].set_ylabel("reports above $2\\gamma$ (%)", fontsize=7)
+    h, l = axes[0][0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=5, fontsize=6, frameon=False, bbox_to_anchor=(0.5, 1.0))
+    fig.tight_layout(rect=(0, 0, 1, 0.88)); fig.savefig(os.path.join(FIG, "online.pdf")); plt.close(fig)

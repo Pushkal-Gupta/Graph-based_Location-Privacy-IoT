@@ -38,12 +38,13 @@
 \begin{frontmatter}
 \title{Certified Near-Optimal Location Obfuscation on Road Networks under a Posterior Disclosure Cap}
 
-\author[vit]{Pushkal Gupta\corref{cor1}}
-\author[vit]{S. Ebenezer Juliet}
+\author[vit]{Pushkal Gupta}
+\ead{pushkal.gupta2023@vitstudent.ac.in}
+\author[vit]{Syamasudha Veeragandham\corref{cor1}}
+\ead{syamasudha.v@vit.ac.in}
 \cortext[cor1]{Corresponding author.}
-\ead{ebenezer.juliet@vit.ac.in}
 \affiliation[vit]{organization={School of Computer Science and Engineering, Vellore Institute of Technology},
-            city={Vellore}, postcode={632014}, country={India}}
+            city={Vellore}, postcode={632014}, state={Tamil Nadu}, country={India}}
 
 \begin{abstract}
 Operators releasing road-network locations need a per-report privacy guarantee at minimum distortion. The classical formulation, maximising a Bayesian adversary's expected error under a same-metric distortion budget, always has an optimal mechanism that releases either the exact location or one fixed point. We therefore design for a \emph{posterior disclosure cap}: after any release, no guess places the user within $\eta$ metres with probability above $\gamma$. We characterise its feasibility and its behaviour under decomposition and prior error. \ROCAP{}, the linear program that minimises shortest-path distortion under the cap, is solved by row-and-column generation with a Lagrangian lower bound over all $|V|^2$ variables; on road networks of Beijing, Porto and New York with up to \NodesMax{} intersections it is certified within \GapMaxFull{} of the global optimum. At equal distortion, half or more of the releases of geo-indistinguishable mechanisms and Bayesian remapping exceed twice the cap, and their 200\,m localisation success is \SuccRatio{} times higher. For sequences, \ROCAP{} solved online against a class of filtering-adversary models caps the posterior of every model in the class, and of any Bayesian mixture of them, after every report at $\gamma$ or, when no mechanism can reach $\gamma$, at the smallest feasible level; on held-out trips the share of reports leaving more than $2\gamma$ in a 200\,m ball is \RobRange{} for these adversaries, against \RobBaseRange{} for adaptive baselines at equal distortion. We report where the guarantee stops: smoothing and out-of-class adversaries, drifting priors, under which the cap has no margin, and fine-grained traffic statistics.
@@ -253,14 +254,28 @@ Fig.~\ref{fig:frontier} plots the worst-case disclosure against distortion. At e
 \AvgLPSentence{}
 
 \subsection{Prior shift}\label{sec:shift}
-\PriorShiftSentence{} \RobustSentence{} \RhoSentence{} \ReestSentence{} \DPPriorSentence{}
+\PriorShiftSentence{} \RobustSentence{} \RhoSentence{} \ReestSentence{} Fig.~\ref{fig:reest} shows the per-chunk trend. \DPPriorSentence{}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{reest}
+\caption{Share of \ROCAP{} releases ($\gamma=0.1$) leaving more than $2\gamma$ of posterior mass in a 200\,m ball, per time-ordered test chunk, when the mechanism is designed on the training prior (static), on all earlier data (expanding) or on the most recent chunk (recent). The cap holds relative to the prior used in design and has no margin under drift.}
+\label{fig:reest}
+\end{figure}
+
 
 \subsection{Trajectory adversaries}
 \input{tab_traj}
 \TrajSentence{}
 
 \input{tab_online}
-\OnlineSentence{}
+\OnlineSentence{} Fig.~\ref{fig:online} shows the same comparison by adversary.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{online}
+\caption{Share of held-out trip reports leaving more than $2\gamma$ of a filtering adversary's posterior in a 200\,m ball ($\gamma=0.2$), for the two first-order models and the second-order model in the design class and an out-of-class second-order adversary (\emph{outside}). Mechanisms are matched on distortion; values as in Table~\ref{tab:online}.}
+\label{fig:online}
+\end{figure}
+
 
 \subsection{Identification}
 \IdentSentence{}
@@ -285,8 +300,27 @@ Fig.~\ref{fig:frontier} plots the worst-case disclosure against distortion. At e
 %% =====================================================================
 \section{Conclusion}\label{sec:conclusion}
 %% =====================================================================
-When error and distortion share a metric, the expected-error objective of optimal location obfuscation is attained by a mechanism that reveals the exact location with constant probability, so it should not be used alone to design or rank mechanisms. A posterior disclosure cap is a guarantee an operator can state, it has exact feasibility and composition properties under post-processing, mixtures and decomposition, and its distortion-optimal mechanism can be computed and certified on city-scale road networks. Solved online on the predictive priors of a class of filtering adversaries, the same LP gives a per-step guarantee against every model in the class and every Bayesian mixture of them. Extending it to smoothing adversaries without losing linearity, and estimating the transition model under differential privacy, are the main open problems. Code and data processing scripts are available from the authors.
+When error and distortion share a metric, the expected-error objective of optimal location obfuscation is attained by a mechanism that reveals the exact location with constant probability, so it should not be used alone to design or rank mechanisms. A posterior disclosure cap is a guarantee an operator can state, it has exact feasibility and composition properties under post-processing, mixtures and decomposition, and its distortion-optimal mechanism can be computed and certified on city-scale road networks. Solved online on the predictive priors of a class of filtering adversaries, the same LP gives a per-step guarantee against every model in the class and every Bayesian mixture of them. Extending it to smoothing adversaries without losing linearity, and estimating the transition model under differential privacy, are the main open problems. Code, processing scripts and result files are public (see Data availability).
 
+
+
+\section*{CRediT authorship contribution statement}
+\textbf{Pushkal Gupta:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization. \textbf{Syamasudha Veeragandham:} Supervision, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+The authors declare no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Ethics statement}
+This study is a secondary analysis of publicly released, de-identified mobility datasets (GeoLife~\cite{zheng2008,zheng2009}, T-Drive~\cite{yuan2010}, the Porto taxi trips~\cite{moreira2013} and Foursquare check-ins~\cite{yang2015}) and of OpenStreetMap road networks. No human participants were recruited, no data were collected by the authors, and no attempt was made to identify any individual; the identification attacks are evaluated only against pseudonymous identifiers already present in the released data.
+
+\section*{Data availability}
+The datasets analysed are publicly available from their providers~\cite{zheng2008,yuan2010,moreira2013,yang2015}, and the road networks from OpenStreetMap. All code, the graph-construction scripts, the result files and the script that regenerates every number and table in this paper are available at \url{https://github.com/Pushkal-Gupta/Graph-based_Location-Privacy-IoT} (branch \texttt{q1-revision-cas}). Supplementary material S1 reports the per-configuration results behind the main-text summaries (Tables S1--S10), and the accompanying archive provides them as CSV files.
+
+\section*{Acknowledgements}
+The authors thank Microsoft Research Asia for the GeoLife and T-Drive datasets, the organisers of the ECML/PKDD 2015 taxi challenge for the Porto trips, Yang et al.\ for the Foursquare check-ins, and the OpenStreetMap contributors.
 
 \begin{thebibliography}{99}
 \input{refs}
