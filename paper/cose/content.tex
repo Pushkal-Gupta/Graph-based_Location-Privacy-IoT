@@ -1,0 +1,404 @@
+% Text of the Word manuscript (built by build_docx.py in the journal template).
+% Restricted LaTeX: \section, \section*, \subsection, paragraphs, itemize, equation, table, figure, \cite, \ref, \eqref,
+% \emph, \textbf, inline $math$. Tables come from tables/*.tex (make_tables.py), figures from make_figures.py.
+
+\begin{abstract}
+Vehicles, phones and roadside units report where they are, and these reports are often blurred before release to protect the people behind them. An operator who does this should be able to say what one blurred report still gives away, and what the protection costs in accuracy. The usual approach maximises the expected error of an adversary under a distortion budget. We show that when error and distortion are both measured in road distance, this objective is always satisfied by a mechanism that publishes the exact location with constant probability. We therefore design for a posterior disclosure cap: after any report, no guess places the user within $\eta$ metres with probability above $\gamma$. We establish when the cap can be met and how it behaves when a city is split into regions or the prior is wrong. RoCap, the linear program that meets the cap with the least distortion, is certified within 0.49% of the global optimum on road networks of Beijing, Porto and New York with up to 11,227 intersections. At equal distortion and $\gamma=0.1$, 50–67% of the reports of three established mechanisms exceed twice the cap. An online version limits what filtering adversaries learn along a trip: 0–5% of its reports exceed twice the cap, against 3–35% for the best baseline. The guarantee has limits, which we measure. It weakens when the prior drifts, it does not cover adversaries who use later reports, and it makes fine-grained traffic statistics less accurate.
+\end{abstract}
+
+\section{Introduction}
+
+A taxi that reports its position every minute tells a city where its roads are congested. It also tells anyone holding the data where the driver lives, where they stop for lunch and which route they take home. Removing names does not solve the problem, because a home and a workplace, or a handful of points in space and time, are often enough to single a person out~\cite{golle2009,demontjoye2013}. A common remedy is \emph{obfuscation}. Before a location leaves the device it is replaced by another one, drawn at random according to a published rule called a mechanism~\cite{shokri2011,andres2013}. The report stays useful because the substitute is usually close, and the user is protected because nobody can be sure where it came from.
+
+An operator who wants to deploy such a mechanism faces two practical questions. What exactly can be promised to a user about a single report, given that an adversary may know the mechanism and the traffic patterns of the city? And how much accuracy does that promise cost, compared with the best mechanism that could make it?
+
+The best-known answer is the optimal mechanism of Shokri et al.~\cite{shokri2012}. It is a linear program (LP) that maximises the expected error of a well-informed adversary while keeping the expected distortion of the reports within a budget. The idea is appealing, since an adversary who is wrong by a kilometre on average sounds harmless. On a road network, however, the average hides something important. Take the road graph of Porto and allow an average distortion of 706 m. One mechanism that is optimal in this sense works as follows: with probability 0.79 it publishes the true location, and otherwise it always publishes the same fixed intersection. Oya et al.~\cite{oya2017} called this the \emph{coin} mechanism and warned that average error admits such solutions. We prove that, when error and distortion use the same metric, the coin mechanism is always optimal. A design goal that is fully satisfied by publishing the exact location four times out of five cannot be the only goal.
+
+Fig.~\ref{fig:belief} shows the difference on the streets of Porto. All three mechanisms in the figure have the same average distortion. After a report from the coin mechanism, the adversary knows the location for certain. After a report from the graph exponential mechanism (GEM), a recent differentially private mechanism for road networks~\cite{takagi2023}, the best guess falls within 200 m of the user with probability 0.31. The mechanism proposed in this paper, RoCap, keeps that probability at 0.10. By expected error, RoCap and the coin mechanism are indistinguishable: both are optimal at this distortion. This is in line with recent work on differential privacy and location privacy, which argues that disclosure should be judged by what individual outputs reveal and not by an average that mixes in what the adversary already knew~\cite{kulynych2025,guerrabalboa2026,chatzikokolakis2023}.
+
+\begin{figure}
+\includegraphics[width=1.0]{Figure_1.png}
+\caption{What an adversary believes after one report, for three mechanisms with the same expected distortion (706 m) on the Porto road graph. The cross marks the true location and the ring the published one. The area of each disc is proportional to the probability the adversary assigns to that intersection. The true location is the visit-weighted median of GEM's disclosure over all intersections, so it is a typical case for GEM, and each panel shows the most likely report from that location. For the coin mechanism this is the true location itself, which it publishes with probability 0.79.}
+\label{fig:belief}
+\end{figure}
+
+We start from the promise itself. An operator chooses a radius $\eta$ and a level $\gamma$, for example 200 m and 0.1, and guarantees that after any report nobody can place the user within $\eta$ metres with probability above $\gamma$. We call this a \emph{posterior disclosure cap}. It holds for every single report, including the unlucky ones, and it can be explained to a user in one sentence. Among all mechanisms that satisfy the cap, RoCap (road-network obfuscation under a cap) is the one that moves reports the shortest expected distance along the roads.
+
+The cap is closely related to existing notions. It bounds the success of a reconstruction attack, as in Balle et al.~\cite{balle2022}, but for each output separately. It is also a special case of the privacy-breach bounds of Evfimievski et al.~\cite{evfimievski2003} and of max-case vulnerability in quantitative information flow~\cite{alvim2020qif,alvim2012gain}. With $\eta=0$ it says that at least $1/\gamma$ locations remain possible after each report, which is a Bayesian reading of $k$-anonymity~\cite{sweeney2002}. We do not claim a new privacy notion. Our interest is in what this one means on a road network, what it costs, and where it stops working.
+
+The main contributions of this work are as follows:
+\begin{itemize}
+\item We prove that the classical objective is degenerate. When error and distortion share a metric, its optimal value has a simple closed form and the coin mechanism always attains it (Proposition 1). This turns an earlier observation~\cite{oya2017} into an exact statement.
+\item We describe the cap completely enough to use it. We show when it can be met at all, that it survives a split of the city into regions, which geo-indistinguishability does not, and how much stricter it must be made to absorb a given error in the prior (Propositions 2 to 5).
+\item We show how to compute the least-distortion mechanism for a whole city, with a certificate of its quality. The certified gap to the global optimum is at most 0.49% on every full city graph we tested, and on subgraphs small enough to solve exactly the certificate was correct in all 36 runs.
+\item We extend the cap to trips. Solved again before every report, RoCap bounds what a filtering adversary learns at each step, for a finite set of mobility models and for any Bayesian mixture of them (Propositions 6 and 7).
+\item We evaluate the result on four public datasets from three cities, always at equal distortion and always on a later time period than the one used for design. We report the settings in which RoCap does not help as carefully as those in which it does.
+\end{itemize}
+
+The cap is a promise about one report, made relative to what the operator knows about the population. It is not differential privacy. It suits reports that are released now and then, such as location-based queries, check-ins, pick-up and drop-off points, and crowdsensing messages. Continuous tracking of one person is a harder problem that calls for trajectory mechanisms~\cite{xiao2015,min2026}. We still test RoCap on sequences, because operators will be asked about them.
+
+The rest of the paper is organised as follows. Section 2 reviews related work. Section 3 introduces the cap and the mechanism. Section 4 describes the experiments and Section 5 their results. Section 6 discusses what the results mean for an operator, and Section 7 concludes. Proofs and solver details are in the appendices.
+
+\section{Literature Review}
+
+\subsection{Privacy notions and mechanisms for location data}
+It helps to separate privacy \emph{notions}, which are properties, from \emph{mechanisms}, which are algorithms that satisfy them. Spatial $k$-anonymity~\cite{sweeney2002,gruteser2003} is a notion, and Casper~\cite{mokbel2006} is a mechanism that achieves it by enlarging a region until it holds enough users. Geo-indistinguishability (Geo-I)~\cite{andres2013} is a notion derived from metric differential privacy~\cite{chatzikokolakis2013}. It requires that nearby locations produce similar reports, and planar Laplace noise is the standard way to achieve it. Takagi et al.~\cite{takagi2023} replaced straight-line distance by road distance, which gives geo-graph-indistinguishability (GeoGI), and proposed GEM to satisfy it. Other notions take the adversary's prior into account. Pufferfish~\cite{kifer2014} and Bayesian differential privacy~\cite{yang2015bdp} state it explicitly, $t$-closeness~\cite{li2007} limits how far beliefs may move from it, and LDGI~\cite{zhu2025ldgi} varies the Geo-I budget with the sensitivity of a place. Our cap also depends on the prior, but it bounds the resulting belief directly.
+
+\subsection{Optimal obfuscation and its cost}
+Shokri et al.~\cite{shokri2012,shokri2017} described obfuscation as a game in which the user commits to a mechanism and the adversary responds as well as possible, and solved it as an LP. Bordenabe et al.~\cite{bordenabe2014} minimised distortion subject to Geo-I, and Shokri~\cite{shokri2015games} later combined both kinds of constraint. Oya et al.~\cite{oya2017} pointed out that optimality on average leaves room for poor mechanisms and recommended looking at several metrics. PIVE~\cite{yu2017pive} adapts the Geo-I protection region to the prior so that the expected error stays above a chosen bound, although a later analysis found that this adaptation can break both of its guarantees~\cite{zhang2021pive}. We avoid that difficulty by placing the prior inside the LP, so that the cap holds by construction.
+
+These LPs have one variable for every pair of locations, which makes them expensive. Much recent work is about scaling them under metric differential privacy, through constraint pruning~\cite{qiu2022}, Benders decomposition~\cite{qiu2024}, locally relevant subproblems~\cite{qiu2025lrgeo}, anchor points~\cite{liu2025panda} or a mix of LP and exponential mechanisms~\cite{imola2022}. Pappachan et al.~\cite{pappachan2023} made the LP robust to user customisation, and Xie et al.~\cite{xie2026sok} survey the field. Our constraint is different, and so is our way of scaling. We restrict the problem to a small set of candidate reports and then measure, through a certificate, how much that restriction cost.
+
+\subsection{Measuring what a report gives away}
+Expected adversary error~\cite{shokri2011} is easy to understand but mixes two things: what the report revealed and what the adversary knew beforehand. Bayes security~\cite{chatzikokolakis2023} and reconstruction robustness (ReRo)~\cite{balle2022} compare against an adversary who sees nothing, and recent papers bring these views together for differential privacy~\cite{kulynych2025} and for locations~\cite{guerrabalboa2024,guerrabalboa2026}. We follow this line and report success rates and prior-relative measures next to expected error. Table~\ref{tab:notions} places the cap among the related notions. The last column matters most for this paper. A bound that holds on average over reports, such as ReRo, still allows a particular report to disclose far more than $\gamma$.
+
+\begin{table}
+\caption{Privacy notions related to the posterior disclosure cap. Prior: whose prior the bound refers to. Every report: whether each individual report is bounded, or only the average over reports.}
+\label{tab:notions}
+\begin{tabular}{lllc}
+Notion & Prior & Quantity that is bounded & Every report \\
+Geo-I, GeoGI~\cite{andres2013,takagi2023} & None & Ratio of report probabilities between locations & Yes \\
+Bayes security~\cite{chatzikokolakis2023} & Worst case & Advantage over a guess made without the report & No \\
+ReRo~\cite{balle2022} & Given & Success of a reconstruction within $\eta$ & No \\
+Privacy breach~\cite{evfimievski2003} & Given & Belief in properties that were unlikely before & Yes \\
+Max-case vulnerability~\cite{alvim2020qif} & Given & Expected gain of the adversary after a report & Yes \\
+Cap (this work) & Given & Belief in any ball of radius $\eta$ & Yes \\
+\end{tabular}
+\end{table}
+
+\subsection{Sequences of reports}
+Reports along a trip are correlated, and together they reveal more than each one alone~\cite{xiao2015,cao2019}. Xiao and Xiong~\cite{xiao2015} protect a set of plausible locations at each step, and Min et al.~\cite{min2026} extend personalised protection to trajectories on road networks. Another option is to release synthetic trajectories, which Buchholz et al.~\cite{buchholz2024} survey. Markov chains are a standard model of road traffic~\cite{crisostomi2011,besenczi2021}. We use them for the adversaries, and we check on held-out trips whether a first-order chain is good enough.
+
+\subsection{Research gap}
+Three things are missing from this literature. The first is a precise statement of what goes wrong when expected error is optimised on a road network. The second is a mechanism that minimises road distortion under a limit on what \emph{every} report discloses, at the scale of a real city and with evidence of how close to optimal it is. The third is an honest account of how such a limit behaves when its assumptions fail: when the population changes, when reports form a trip, or when the published data are used for traffic analysis. The following sections address them in turn.
+
+\section{Methodology}
+
+Fig.~\ref{fig:workflow} gives an overview of the study. The operator starts from a road map and historical reports, chooses a radius and a cap level, and solves for the mechanism. Everything is then tested on a later period.
+
+\begin{figure}
+\includegraphics[width=1.0]{Figure_2.png}
+\caption{Overview of the study. The operator estimates the prior from earlier data, chooses the radius $\eta$ and the level $\gamma$ of the cap, and solves for the least-distortion mechanism. All mechanisms are compared at equal distortion on later data.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{System and threat model}
+The road network is an undirected graph $G=(V,E)$. Its vertices are intersections, its edges are road segments weighted by length, and $d(u,v)$ is the shortest-path distance between two intersections. Each report is snapped to the nearest intersection. The prior $\pi$ gives, for each intersection, the share of past reports that came from it.
+
+A mechanism $\mathcal{M}$ assigns to each true location $v$ a probability distribution over published locations $o$. The device draws one location from $\mathcal{M}(\cdot\mid v)$ and sends it. The cost to the data user is the expected distortion,
+\begin{equation}\label{eq:U}
+U(\mathcal{M})=\sum_{v,o}\pi_v\,\mathcal{M}(o\mid v)\,d(v,o)
+\end{equation}
+which is the average road distance between the true and the published location.
+
+The adversary knows the road map, the mechanism and the prior, and only the random draw is hidden. After seeing $o$, the adversary updates the prior by Bayes' rule:
+\begin{equation}\label{eq:post}
+P(v\mid o)=\frac{\pi_v\,\mathcal{M}(o\mid v)}{q_o},\quad q_o=\sum_{u}\pi_u\,\mathcal{M}(o\mid u)
+\end{equation}
+Here $q_o$ is the overall probability of seeing the report $o$. We study adversaries who see a single report, adversaries who follow a whole trip, and adversaries who try to find a person's home or to link a trip to a known person.
+
+Guesses are intersections. A guess in the middle of a road gains the adversary little: if it lies $t$ metres from the nearer end of its road segment, it captures within $\eta-t$ metres no more than that end captures within $\eta$. Half the median segment length is 150–180 m in Beijing and Porto and 56 m in Manhattan. An operator who wants the guarantee for arbitrary points can increase $\eta$ by half the longest segment, or split long segments.
+
+\subsection{Why expected error is not enough}
+Let $E_0$ be the expected error of an adversary who sees no report and simply guesses the most central location under the prior, and let $\mathrm{Err}(\mathcal{M})$ be the expected error of the best possible adversary who does see the report:
+\begin{equation}\label{eq:err}
+E_0=\min_{h}\sum_{v}\pi_v\,d(v,h),\quad \mathrm{Err}(\mathcal{M})=\sum_{o}\min_{h}\sum_{v}\pi_v\,\mathcal{M}(o\mid v)\,d(v,h)
+\end{equation}
+
+\textbf{Proposition 1 (degeneracy).} \emph{On any finite metric space, if error and distortion use the same metric, the largest expected error that any mechanism with $U(\mathcal{M})\le D_{\max}$ can achieve is $\min(D_{\max},E_0)$. The coin mechanism attains it: it publishes the true location with probability $1-p$ and the fixed location that minimises $E_0$ with probability $p=\min(1,D_{\max}/E_0)$.}
+
+The reason is short. An adversary can always guess that the published location is the true one, and this guess is wrong by exactly the distortion. No mechanism can therefore push the error above the distortion. The coin mechanism already reaches this limit, so it is optimal, even though most of its reports hide nothing. With the distortion that RoCap needs at $\gamma=0.1$, the coin mechanism publishes the exact location with probability 0.79 in Porto, 0.89 for the Beijing taxis and 0.81 for GeoLife.
+
+The result also explains a pattern that can look like good news in experiments, namely privacy and distortion that are equal in metres. It is simply the limit above. RoCap sits on it too: at $\eta=200$ m, for $\gamma=0.05$, 0.1 and 0.2 in each city, its expected error equals its distortion to within 2 cm. Expected error thus gives the same score to a mechanism that usually publishes the true location and to one that never lets any guess exceed the cap. Shokri et al.~\cite{shokri2012} allow different metrics for privacy and quality, and then the optimum need not be a coin. The case of a single metric is nevertheless the one used in their road and grid experiments and in most comparisons since.
+
+\subsection{The posterior disclosure cap}
+Let $\mathbb{B}(h,\eta)$ be the set of intersections within road distance $\eta$ of $h$.
+
+\textbf{Definition 1 (posterior disclosure cap).} \emph{A mechanism satisfies the $(\eta,\gamma)$ cap under the prior $\pi$ if, for every report $o$ that can occur and every guess $h\in V$,}
+\begin{equation}\label{eq:cap}
+P\left(\mathbb{B}(h,\eta)\mid o\right)\le\gamma
+\end{equation}
+
+A small example shows what this allows. Suppose $\gamma=0.1$ and $\eta=200$ m. A report that could equally well have come from ten intersections, no two of which fit in the same 200 m ball, is acceptable. A report after which one street corner holds 30% of the probability is not, however rarely that report is sent. The rule concerns the adversary's belief, so it applies whatever method the adversary uses to make a guess. With $\eta=0$ it limits the belief in any single intersection, and at least $1/\gamma$ intersections must then remain possible.
+
+The first thing an operator needs to know is whether a given cap can be met.
+
+\textbf{Proposition 2 (feasibility).} \emph{Let $\kappa(\eta)=\max_{h}\pi(\mathbb{B}(h,\eta))$ be the largest prior probability of any ball of radius $\eta$. A mechanism that satisfies the $(\eta,\gamma)$ cap exists if and only if $\gamma\ge\kappa(\eta)$.}
+
+In words, no mechanism can hide a user better than the prior already does. If 3.2% of all reports come from one neighbourhood, as they do in Porto, an adversary can guess that neighbourhood without looking at the report at all, and no $\gamma$ below 0.032 can be promised. Above that level the cap is always possible, if only by publishing the same point every time.
+
+Two further properties make the cap practical.
+
+\textbf{Proposition 3 (post-processing and mixtures).} \emph{If a mechanism satisfies the cap, any further processing of its reports also satisfies it. If several mechanisms satisfy the cap and one of them is picked at random without revealing which, the result satisfies it too.}
+
+\textbf{Proposition 4 (regions).} \emph{Split $V$ into regions, and let each region have its own mechanism that publishes only locations inside the region and satisfies the cap under the prior restricted to that region. The combined mechanism satisfies the cap on the whole city.}
+
+Proposition 3 is a known property of max-case vulnerability~\cite{alvim2020qif}, restated here for our setting. Proposition 4 deserves more attention, because the same construction fails for Geo-I. If each district runs its own Geo-I mechanism, two houses on opposite sides of a district border never produce the same reports, so the report reveals the district and the city-wide guarantee is lost. The cap remains valid in this case. The report still reveals the region, however, and by Proposition 2 a small region with one dominant location may not be able to meet the cap at all. For these reasons RoCap does not partition the city.
+
+\subsection{When the prior is wrong}
+The cap is stated for the operator's prior, and a real adversary may hold a better one. The next result says how much stricter the design must be to absorb a bounded difference.
+
+\textbf{Proposition 5 (robustness).} \emph{Suppose the adversary's prior $\pi'$ puts no probability where $\pi$ has none, and suppose that the relative weight of any two locations differs between $\pi'$ and $\pi$ by a factor of at most $\rho^2$, with $\rho\ge1$. If a mechanism satisfies the $(\eta,\gamma')$ cap under $\pi$ with}
+\begin{equation}\label{eq:rho}
+\gamma'=\frac{\gamma}{\gamma+\rho^2(1-\gamma)}
+\end{equation}
+\emph{then it satisfies the $(\eta,\gamma)$ cap under $\pi'$.}
+
+A robust mechanism is therefore just RoCap with a smaller cap. To guarantee $\gamma=0.1$ with $\rho=1.25$, for example, one designs for $\gamma'=0.066$. The argument works report by report. A report is protected as long as the locations that could have sent it satisfy the ratio condition, even if other parts of the city have changed more. Section 5.4 measures what this protection costs and whether real changes in a population stay within such a factor.
+
+\subsection{RoCap as a linear program}
+The cap in Eq.~\eqref{eq:cap} contains a ratio, but multiplying both sides by $q_o$ makes it linear in the mechanism. The least-distortion mechanism is therefore the solution of an LP. It minimises $U(\mathcal{M})$ in Eq.~\eqref{eq:U} over all $\mathcal{M}\ge0$ subject to
+\begin{equation}\label{eq:rowsum}
+\sum_{o}\mathcal{M}(o\mid v)=1\quad\forall v
+\end{equation}
+\begin{equation}\label{eq:caprow}
+\sum_{v\in\mathbb{B}(h,\eta)}\pi_v\,\mathcal{M}(o\mid v)\le\gamma\sum_{v}\pi_v\,\mathcal{M}(o\mid v)\quad\forall o,h
+\end{equation}
+Eq.~\eqref{eq:rowsum} says that each location sends exactly one report, and Eq.~\eqref{eq:caprow} is the cap. The difficulty is size. A graph with 3,000 intersections gives about nine million variables, and the largest graph in this study gives 126 million.
+
+Most of these variables are useless, because a good mechanism rarely sends a report across the whole city. We therefore let each location $v$ use only a neighbourhood $S(v)$ of candidate reports, which starts with its $K=40$ nearest intersections. A fixed number of neighbours turned out not to be enough. A very busy intersection must be blended with a large amount of traffic from elsewhere before its own share falls below $\gamma$, and with a fixed $K$ the LP had no solution around such hotspots. We therefore enlarge $S(v)$ until it holds at least $3\pi_v/\gamma$ of the prior. Any solution of the restricted LP is a valid mechanism for the full problem. The open question is how much distortion the restriction adds.
+
+\subsection{A certificate of near-optimality}
+We answer that question with a lower bound on the distortion of \emph{every} mechanism that satisfies the cap, including those that use reports outside $S(v)$. Attach a price $\nu_{oh}\ge0$ to each cap constraint and define the priced cost of sending $o$ from $v$ as
+\begin{equation}\label{eq:redcost}
+c_v(o;\nu)=d(v,o)+\sum_{h}\nu_{oh}\,a_{vh}
+\end{equation}
+where $a_{vh}=1-\gamma$ if $h$ is within $\eta$ of $v$ and $a_{vh}=-\gamma$ otherwise.
+
+\textbf{Theorem 1 (certificate).} \emph{Let $U^{\star}$ be the smallest distortion of any mechanism that satisfies the cap. For every choice of prices $\nu\ge0$,}
+\begin{equation}\label{eq:cert}
+L(\nu)=\sum_{v}\pi_v\,\min_{o}c_v(o;\nu)\le U^{\star}
+\end{equation}
+
+This is weak Lagrangian duality. Its value here is practical: the bound can be evaluated over every pair of locations with a single matrix product, even though the LP itself was solved over a small fraction of them. The LP solver returns suitable prices as a by-product. If our solution has distortion $U$, the true optimum lies between $L$ and $U$, and we report the gap $(U-L)/U$.
+
+When the gap is above 0.5%, the same calculation shows how to reduce it. For every location it identifies reports outside $S(v)$ that would be worth adding. We add the five best for each location and solve again, a procedure known as row-and-column generation. Because the certificate is valid for any non-negative prices, it can be trusted at every stage. One practical detail matters. An LP can have many optimal price vectors, and those returned by an interior-point solver gave useless, even negative, bounds. The dual simplex method of HiGHS~\cite{huangfu2018} gave tight ones, so we use it throughout.
+
+\subsection{Protecting a sequence of reports}
+A single mechanism designed for $\pi$ is not enough for a trip. An adversary who saw the previous reports no longer starts from $\pi$. From the earlier reports and a mobility model the adversary can predict where the user probably is now. We write $p_t$ for this prediction just before the $t$-th report.
+
+The helpful fact is that $p_t$ depends only on reports that are already public, so the device can compute it as well. It can then solve the same LP with $p_t$ in place of $\pi$ and send a report that is safe given everything the adversary has seen so far.
+
+\textbf{Proposition 6 (cap at each step).} \emph{Suppose the mechanism for the $t$-th report is chosen from the earlier public reports only. If it satisfies the $(\eta,\gamma_t)$ cap under $p_t$, then after the report the adversary's belief in any ball of radius $\eta$ is at most $\gamma_t$. No mechanism can guarantee less than $\kappa_t(\eta)=\max_{h}p_t(\mathbb{B}(h,\eta))$ at that step.}
+
+Online RoCap solves this LP before every report with $\gamma_t=\max(\gamma,\kappa_t)$. It uses the target level whenever that level is possible, and otherwise the best level that any mechanism could offer at that step. To keep the LP small, published locations are limited to the smallest set that holds 99% of $p_t$, with at most 300 intersections. A location outside this set uses the distribution of the nearest one inside it. This costs some distortion but no privacy, because the constraints account for all the probability that has been merged (Appendix B).
+
+\subsection{Not knowing the adversary's mobility model}
+Proposition 6 assumes that the device knows which mobility model the adversary uses, which is optimistic. In our experiments a mechanism protected against one model leaked noticeably to another. The remedy is to protect against several models at once by adding one set of cap constraints for each.
+
+\textbf{Proposition 7 (several models).} \emph{Let each model $m$ in a finite set predict $p_t^m$ from the public reports, and let the mechanism satisfy the $(\eta,\gamma_t^m)$ cap under every $p_t^m$. Then (i) an adversary who uses model $m$ has a belief of at most $\gamma_t^m$ in any ball of radius $\eta$ after every report that is possible under that model; (ii) an adversary who is unsure which model is right, and updates a prior over the set by Bayes' rule, has a belief of at most $\max_m\gamma_t^m$; and (iii) such a mechanism exists if and only if $\gamma_t^m\ge\kappa_t^m$ for every $m$.}
+
+Part (ii) is the useful one, because it covers adversaries who hedge between models as well as those who commit to one. Our set contains three models: a first-order Markov chain, the same chain with more weight on unseen moves, and a second-order chain that remembers the previous location. We call this version \emph{robust} and the version with only the first model \emph{single}.
+
+Two limits should be clear from the start. The method is greedy: it does the best it can for the current report and does not plan ahead. It also says nothing about an adversary who waits for later reports and then revises an earlier estimate, which is called smoothing. Section 5.5 tests both smoothing and a model outside the set.
+
+\section{Experimental Setup}
+
+\subsection{Road networks and mobility data}
+We extracted drivable roads from OpenStreetMap with OSMnx~\cite{boeing2017} and merged intersections closer than 50 m in Beijing and Porto and 25 m in Manhattan. Four public datasets were snapped to these graphs (Table~\ref{tab:data}). GeoLife~\cite{zheng2008,zheng2009} contains the movements of 182 people in Beijing between 2007 and 2012. T-Drive~\cite{yuan2010} covers one week of Beijing taxis in 2008. The Porto data~\cite{moreira2013} are taxi trips, and the New York data are Foursquare check-ins in Manhattan~\cite{yang2015}. The check-ins are too sparse to form trips, so they are used only to test the solver on the densest graph.
+
+Each dataset was split by date, so that about 70% of the records fall before the split. The prior and the mobility models were estimated on the earlier part, and evaluation uses the later part. We preferred this to a random split because an operator always designs on the past. A trip is a run of reports from one user without gaps of more than ten minutes, sampled once per minute and at least eight reports long.
+
+\begin{table}
+\caption{Road graphs and mobility data. The split date separates the design period from the evaluation period. Users and trips are counted in the evaluation period.}
+\label{tab:data}
+\input{tables/data}
+\end{table}
+
+\subsection{Mechanisms compared}
+RoCap was run with $\eta=0$ and $\eta=200$ m and with $\gamma$ between 0.05 and 0.5. We compare it with the following mechanisms:
+\begin{itemize}
+\item \textbf{GEM}~\cite{takagi2023} publishes a location with a probability that decays exponentially with its road distance from the true one. It satisfies GeoGI.
+\item \textbf{GEM+remap} and \textbf{PL-proj+remap} take a report from GEM, or from planar Laplace noise~\cite{andres2013} projected to the nearest intersection, and move it to the best estimate under the prior~\cite{chatzikokolakis2017}. This improves accuracy without weakening the original guarantee.
+\item \textbf{Cloaking} follows Casper~\cite{mokbel2006}. The map is divided into cells that each hold at least $k$ expected users, and the cell centre is published.
+\item \textbf{OPT-GeoGI} is the least-distortion mechanism that satisfies GeoGI~\cite{bordenabe2014}. It cannot be solved on a full city, so we compare on central subgraphs of 150 intersections. \textbf{RoCap+GeoGI} satisfies both guarantees at once.
+\item \textbf{Coin}~\cite{oya2017} is the mechanism of Proposition 1. We include it as a warning, not as a competitor.
+\end{itemize}
+Comparing mechanisms at different distortions would be meaningless, so every comparison is made at equal distortion. For each RoCap instance, the parameter of each baseline is set so that its expected distortion matches.
+
+\subsection{Adversaries and protocol for sequences}
+Four adversaries attack whole trips. The \emph{filter} uses past reports only, \emph{smoothing} uses the whole trip, the \emph{Viterbi} attack finds the single most likely path~\cite{viterbi1967,rabiner1989}, and a \emph{second-order} smoother also remembers the previous location. All of them use transition frequencies learned from training trips, with a little probability reserved for moves not seen in training. For the online experiments this reserve is 5% in the design model and 25% in the second model. The second-order model in the set gives weight 0.7 to observed triples of locations. An adversary \emph{outside} the set gives them weight 0.9.
+
+Online RoCap was tested on 40 held-out trips per dataset, drawn with a fixed seed and cut at 30 reports. It is compared with GEM, GEM+remap and a stronger baseline, GEM with adaptive remapping, which uses the same running prediction $p_t$ as our method. Differences are tested with paired bootstrap intervals over trips (2,000 resamples).
+
+\subsection{Metrics}
+The quantity we care about most is the \emph{worst-case disclosure}: the largest belief in any 200 m ball after any report. Because one rare report could dominate a worst case, we also give the \emph{share of reports above $2\gamma$}, weighted by how often each report occurs. \emph{200 m success} is the probability that the best guess falls within 200 m of the truth. \emph{Advantage} is the fraction of the prior-only error that the adversary removes by seeing the report, $(E_0-\mathrm{Err})/E_0$. For single reports these quantities are exact sums over all pairs of intersections, so they carry no sampling error.
+
+For \emph{home inference}, the adversary collects all reports of a test user with at least 20 reports and guesses the most visited intersection. We implemented two attacks, one that averages the beliefs from each report and one that fits the user's whole location distribution by maximum likelihood, and we report the stronger one for each mechanism. For \emph{re-identification}, each test trip is matched to the most likely user profile from the training period. \emph{Traffic statistics} are visit density, compared by Jensen–Shannon divergence (JSD), origin–destination (OD) flows between 25 zones, the busiest 5% of intersections, and counts within 500 m.
+
+All computations used one process of an Apple M5 Max computer with 128 GB of memory and SciPy 1.17.1. Some runs shared the machine with other jobs, so the times reported below are upper estimates.
+
+\section{Results}
+
+\subsection{How close to optimal is RoCap?}
+On every full city graph and for every $\gamma$ we tried, the certified gap was at most 0.49%. Table~\ref{tab:cert} lists the main settings, and Table S11 in the supplementary material adds those with $\eta=0$ for the trip datasets. In Porto with $\gamma=0.1$, for example, RoCap moves a report by 706 m on average, and no mechanism that satisfies the same cap can do better than the bound, which rounds to the same figure. We recomputed the cap on all 49 stored mechanisms, over all reports and guesses. The largest excess was $8\times10^{-5}$, which is the rounding of single-precision storage.
+
+\begin{table}
+\caption{Certified quality of RoCap on full city graphs. $U$: expected distortion of the returned mechanism. $L$: lower bound on the distortion of any mechanism that satisfies the same cap (Theorem 1). Time includes the certificate and all solution rounds. n/r: not reported, because this instance was solved twice and the logged time does not measure either solve cleanly.}
+\label{tab:cert}
+\input{tables/cert}
+\end{table}
+
+Is the certificate itself right? To check, we solved the full LP exactly on subgraphs of 150 intersections and then ran RoCap from deliberately poor starting points with only 5, 10 or 20 candidates per location. In all 36 runs, and in every round, the true optimum lay inside the certified interval. The first gap was as large as 37%, and at most three rounds closed it. The initial neighbourhood therefore affects the running time and not the answer (Table S1).
+
+A stricter cap is slower to solve, because each location needs more candidates. Solve times were 24–222 s at $\gamma=0.2$ and 983–11,674 s at $\gamma=0.05$. These are one-off costs for each city, and afterwards the device only reads a table. On the full Beijing graph of 11,227 intersections, a solve at $\gamma=0.1$ took 154 minutes with a certified gap of at most 0.09%.
+
+\subsection{What does a single report disclose?}
+Fig.~\ref{fig:frontier} plots worst-case disclosure against distortion. RoCap has to be lowest, since this is the quantity it constrains. The size of the margin is the actual finding. With an average distortion of about 700 m, GEM and GEM+remap each have at least one report after which the adversary is practically certain, with a belief above 0.98, while RoCap stays at 0.10.
+
+\begin{figure}
+\includegraphics[width=1.0]{Figure_3.png}
+\caption{Worst-case disclosure within 200 m, for the prior used in design, against expected distortion on the evaluation period. Lower and further left is better. Each point is one parameter setting.}
+\label{fig:frontier}
+\end{figure}
+
+One might object that a worst case can come from a report that is almost never sent. Table~\ref{tab:snapshot} shows that this is not what happens. At equal distortion, 50–67% of the reports of GEM, GEM+remap and PL-proj+remap push the adversary's belief above $2\gamma=0.2$. For RoCap the share is zero. The average tells a similar story. Over the cap levels 0.05, 0.1 and 0.2, the 200 m success rate against RoCap is 1.8–3.8 times lower than against the best of these three baselines.
+
+\begin{table}
+\caption{Disclosure of a single report at equal distortion $U$ (RoCap with $\eta=200$ m, $\gamma=0.1$). Worst case: largest belief in any 200 m ball, for the design prior. Over $2\gamma$: share of reports after which that belief exceeds 0.2, for an adversary who holds the design prior or the later test prior. 200 m success and advantage are averages over the evaluation period. –: not computed. Other cap levels are in Table S12.}
+\label{tab:snapshot}
+\input{tables/snapshot}
+\end{table}
+
+The last column carries a warning about metrics. By advantage, which is based on expected error, the mechanisms are almost equal. Across all 21 matched settings, RoCap is at or below GEM+remap in 12 and above it in 9. A study that reported only this number would conclude that the choice of mechanism hardly matters, although their reports differ greatly in what they reveal. This is Proposition 1 at work in real data.
+
+\subsection{Comparison with optimal geo-indistinguishability}
+GEM is not the best possible GeoGI mechanism, so the comparison above might flatter us. Table~\ref{tab:optgeo} therefore includes OPT-GeoGI, the least-distortion one, on subgraphs where it can be solved. It discloses less than GEM in the worst case, but still 0.52–0.91 over the six settings, far above the cap. In 200 m success it is close to GEM+remap: in all eight settings we ran, the two are within 0.03 of each other. GEM+remap is thus a fair stand-in for optimal GeoGI on the full graphs, at least as far as subgraphs of 150 intersections can tell.
+
+\begin{table}
+\caption{Comparison with optimal GeoGI on central subgraphs of 150 intersections ($\eta=200$ m). Over $\tau$: share of reports after which the belief in some 200 m ball exceeds $\tau$, with $\tau=0.2$ for Porto and 0.5 for the others, for an adversary with the design or the test prior. The remaining settings are in Table S13.}
+\label{tab:optgeo}
+\input{tables/optgeo}
+\end{table}
+
+RoCap does not win everywhere in this table. For T-Drive, where $\gamma$ is close to the smallest feasible value on such a small area, its average success rate is higher than that of OPT-GeoGI, because nearly every report sits exactly at the cap. When the adversary holds the later prior, RoCap's share above $\tau$ rises to as much as 53% and exceeds that of OPT-GeoGI in two of the six settings. GeoGI does not use a prior and is not affected. The two guarantees can also be combined. RoCap+GeoGI satisfies both, at 30–44% more distortion than RoCap alone.
+
+How much of the benefit comes from the cap, and how much simply from using the prior? We also solved an LP that limits only the \emph{average} 200 m success, at the level RoCap achieves. RoCap needs 3–109% more distortion than this average-case optimum, and most where $\gamma$ is close to the feasibility limit. In return, the worst-case disclosure of the average-case mechanism reaches 0.25–1.00 (Table S7). Using the prior explains much of the gain over the standard baselines. What the cap adds is the promise for each individual report, and this is its price.
+
+\subsection{What happens when the population changes?}
+So far the adversary has held the same prior as the operator. An adversary with more recent data is stronger, and against that adversary the cap is no longer guaranteed. The test-prior column of Table~\ref{tab:snapshot} shows how much this matters. In Porto almost nothing changes: 1% of RoCap's reports exceed $2\gamma$, against 53–63% for the baselines. For the Beijing taxis the figure is 28% against 62–72%. For GeoLife, where different people are active in the later period, it is 65%, and the baselines, at 52–64%, do slightly better. A cap built on an outdated picture of the city gives no benefit there.
+
+Proposition 5 offers a margin of safety, and its price can be measured. At $\gamma=0.1$, designing for $\rho=1.25$ adds 26–29% distortion, and $\rho=1.5$ adds 53% on the two taxi datasets (Table S4). Whether this suffices depends on the city. The smallest $\rho$ that covers the senders of 90% of the test-period reports is 1.19 in Porto, 2.08 for T-Drive and 7.43 for GeoLife. The Porto value is affordable. The GeoLife value would require a cap below the feasibility limit, so no mechanism could offer it. Even in Porto some rarely visited places change by more than this, and the worst case over all reports is not covered.
+
+The obvious alternative is to update the prior. We divided the evaluation period into three consecutive parts and redesigned RoCap for each one, using the original training prior, all earlier data, or only the most recent data. Fig.~\ref{fig:reest} shows the result. Recent data help where the population drifts. In the last part, the share of reports above $2\gamma$ falls from 41% to 12% for T-Drive at 3% more distortion, and from 97% to 64% for GeoLife at 56% more. They do not restore the guarantee. Because RoCap uses the cap fully, nearly every report sits at exactly $\gamma$, and any change in the prior pushes some of them over. Under each part's own prior, 98–100% of reports exceed $\gamma$ itself, whichever design data are used. In the last GeoLife part one 200 m ball alone holds 10% of the visits, so no mechanism could have met the cap against that adversary. The share above $2\gamma$ should therefore be read as a measure of how far the guarantee has slipped and not as evidence that it holds.
+
+\begin{figure}
+\includegraphics[width=1.0]{Figure_4.png}
+\caption{Share of RoCap reports above $2\gamma$ ($\eta=200$ m, $\gamma=0.1$) in three consecutive parts of the evaluation period, when the mechanism is designed on the original training prior, on all earlier data or on the most recent data. The adversary holds the prior of the part being evaluated.}
+\label{fig:reest}
+\end{figure}
+
+The prior is itself built from personal data, so it should be estimated privately. We repeated the design at $\gamma=0.2$ with differentially private visit histograms. With a privacy budget of $\epsilon=10$, the share of reports above $2\gamma$ stayed at 6–7% for the two taxi datasets, against 39–47% for GEM and GEM+remap. With $\epsilon=1$ it was 15% for T-Drive, which has 8,718 training users, but 33% for Porto, which has 439. For GeoLife, with only 138 training users, the advantage was lost (41% at $\epsilon=10$, against 36–40%). A private prior is realistic for a large fleet and not for a small group. Appendix C gives the details.
+
+\subsection{Can the cap protect a whole trip?}
+A cap on each report is not a cap on a trip, and the offline mechanism shows this clearly. Table~\ref{tab:traj} gives the error of four trip attacks. Against the strongest of them, RoCap is better than GEM for T-Drive (466 m against 441 m), about the same in Porto (354 m against 348 m) and worse for GeoLife (287 m against 316 m). Planar Laplace with remapping, whose noise is spread more smoothly in space, resists these attacks best in all three cases. We see no consistent advantage for offline RoCap on sequences and do not recommend it for them.
+
+\begin{table}
+\caption{Attacks on sequences and identity, and effect on traffic statistics, at equal distortion (RoCap with $\eta=200$ m, $\gamma=0.1$). The first five numerical columns are adversary errors, where higher means more private. Best attack: the smallest of the four errors. Home found: share of users whose most visited place is guessed to within 200 m. Trip re-id.: share of trips attributed to the right user. Density JSD and OD error: lower means more accurate statistics.}
+\label{tab:traj}
+\input{tables/traj}
+\end{table}
+
+Online RoCap was designed for this problem. Fig.~\ref{fig:online} and Table~\ref{tab:online} compare it with baselines at similar distortion (within 6%). Against the three adversaries it was built for, at most 0–5% of the reports of the robust version exceed $2\gamma$, depending on the city, against 3–35% for the best baseline. For the second-order adversary, the paired 95% intervals of the difference exclude zero in every city: 11 to 22 percentage points in Porto, 27 to 39 for T-Drive and 1 to 5 for GeoLife. The target level was achievable at 67–99% of the reports. At the others the adversary's prediction was already more concentrated than $\gamma$, and no mechanism could have met the target.
+
+\begin{figure}
+\includegraphics[width=1.0]{Figure_5.png}
+\caption{Share of reports above $2\gamma$ on 40 held-out trips per dataset ($\eta=200$ m, $\gamma=0.2$), for four filtering adversaries. The first three belong to the set that the robust version protects against, and the fourth does not. The single version protects against the first only. A missing bar is a share of zero or close to it.}
+\label{fig:online}
+\end{figure}
+
+\begin{table}
+\caption{Online RoCap, in its robust and single versions, and baselines on held-out trips ($\eta=200$ m, $\gamma=0.2$). Target met: share of reports at which the level $\gamma$ was achievable for the design model. Over $2\gamma$, in class: the highest share over the three adversaries in the set. Smoothing error: mean error of an adversary who uses the whole trip, where higher means more private. LP time: median per report. Results for each adversary are in Table S10.}
+\label{tab:online}
+\input{tables/online}
+\end{table}
+
+The comparison with the single version shows why the choice of model matters. Protected against one model only, RoCap leaves 15–27% of the reports above $2\gamma$ when the adversary uses the second-order chain. Covering all three models removes most of this leak, at 21–95% more distortion than the single version. Against the adversary outside the set the theory promises nothing, but the robust version still did well: 4–7% of reports exceeded $2\gamma$, against 4–37% for the best baseline.
+
+Smoothing is a different matter. An adversary who waits for the rest of the trip localises the user more accurately under robust RoCap than under the best baseline in one of the three cities. We have no guarantee against this adversary, and the data show that one should not be assumed.
+
+The guarantee held in practice wherever it applies. For every report that was possible under a model, the adversary's belief stayed within the level set for that model, up to solver precision. There was one exception among 710 reports for T-Drive, with an excess of 0.05. That report had probability zero under the second-order model, so the model's belief was undefined and the filter had to restart, a case that Proposition 7(i) excludes. The main practical obstacle is time. The robust LP takes 18–30 s per report (median) on a desktop processor, and the slowest 5% of reports take longer, up to 134 s at the 95th percentile. This is too slow for a phone. The LP uses only public reports, however, so the operator could solve it and send the result to the device.
+
+\subsection{Can a home or a person be identified?}
+Home inference combines many reports from mostly one place, so it is a demanding test of a guarantee for single reports. RoCap has the lowest success rate in all three cities (Table~\ref{tab:traj}), but the margin is clear only where there are many users. For the 6,504 T-Drive users it is 20% (95% interval 19–21%), against 24% (23–25%) for the best baseline. For Porto (50% against 53%, 436 users) and GeoLife (34% against 35%, 65 users) the intervals overlap. Half of the Porto homes are still found. The cap does not hide a home that is visited every day.
+
+Linking a trip to a person exploits the shape of the whole trip, and no mechanism here prevents it. The differences between mechanisms are at most a few points, and RoCap is slightly \emph{more} re-identifiable than the baselines for T-Drive (6.9% against 6.0–6.7%) and GeoLife (24.5% against 21.0–23.0%).
+
+\subsection{What is the cost to traffic analysis?}
+This is where RoCap pays for its guarantee. To keep every belief below the cap with the least movement, it concentrates reports on a limited set of intersections, and this distorts the picture of where traffic is. Computed directly from the published reports, the density divergence is 0.48–0.55 for RoCap and 0.17–0.41 for the baselines, and OD flows are also less accurate (Table~\ref{tab:traj}).
+
+Since the mechanism is public, an analyst can correct for it statistically. After this correction the density divergence of RoCap falls from 0.51 to 0.12 in Porto and from 0.50 to 0.20 for GeoLife, but the baselines reach 0.01–0.08 and 0.11–0.17. The busiest intersections and counts within 500 m follow the same pattern (Table S9). Visit density at the level of zones is hardly affected by any mechanism. An operator who needs detailed traffic statistics should not derive them from RoCap reports. It is better to publish them separately, for example as a differentially private histogram.
+
+\section{Discussion}
+
+\subsection{What the cap does and does not promise}
+The cap answers a question that average error cannot: how much could any one report give away? Our results suggest that this question is worth asking. At the same average distortion, established mechanisms regularly send reports that narrow a user down to a 200 m area with a probability well above the level an operator might have in mind, and the usual summary metrics do not show it.
+
+The promise is relative to a prior. An adversary who knows something specific about a person, such as a home address, starts from a different belief and can end above $\gamma$. Differential privacy is the right tool when such adversaries must be covered, and GEM keeps its guarantee against them. The two protections answer different questions and, as Section 5.3 shows, can be combined. GeoGI requires every report to be possible from every location, however, so the candidate restriction that lets RoCap scale to a city cannot be used for the combination.
+
+\subsection{Guidance for operators}
+The experiments support some practical advice. First, compute $\kappa(\eta)$ from the prior before anything else, because it fixes the strongest promise that can be made. Second, compare the prior from last month with the one from this month. If the factor $\rho$ is small, as in Porto, a slightly stricter cap gives useful protection against drift. If it is large, as in GeoLife, the population is too unstable for a promise based on a prior, and a mechanism that does not use one, such as GEM, is the safer choice. Third, re-estimate the prior regularly and describe the cap as a guarantee relative to the latest estimate. Fourth, use the offline version for occasional reports only. For trips, use the online version and state which mobility models it covers. Finally, publish traffic statistics through a separate channel.
+
+\subsection{Limitations}
+The study has several limitations. The offline guarantee covers one report, and beliefs accumulate over many reports, as the home-inference results show. The online guarantee covers filtering adversaries within a finite set of models. Extending it to smoothing would constrain products of mechanisms at different times, and the problem would no longer be linear. We consider this the main open question. The online experiments use 40 trips per dataset at one cap level, and their LP is too slow to run on a phone. We assumed that the mobility model is public, although in practice it would also have to be estimated privately.
+
+The data have limits as well. All reports are snapped to intersections, the datasets date from 2007 to 2014, and three of the four describe taxis or a small group of volunteers. The comparison with optimal GeoGI is restricted to small subgraphs because that LP does not scale. Finally, solve times grow quickly with the size of the network and with stricter caps. For much larger cities, Proposition 4 allows the problem to be split into regions without losing the cap, and the certificate would show how much distortion the split adds.
+
+\section{Conclusion}
+This paper began with a simple observation. On a road network, the standard way of designing a location privacy mechanism accepts as optimal a rule that publishes the exact location in about four out of five reports. Average error cannot tell such a rule from a careful one. We proposed to limit what each report may disclose and to look for the mechanism that respects this limit with the least distortion. The limit can be checked against the data before deployment, it survives post-processing and regional splits, and the optimal mechanism can be computed for a whole city with a certified gap below half a percent.
+
+At equal distortion, the resulting mechanism removed the highly revealing reports that make up at least half of the output of established mechanisms. Solved again before each report, it also limited what filtering adversaries learned along a trip. It did not make sequences safe against an adversary with hindsight, it did not hide homes that are visited every day, and it lost its benefit when the population changed substantially. It also made detailed traffic statistics less accurate.
+
+We think these limits are as useful to an operator as the guarantee itself. Future work will look for protection against smoothing that remains tractable, for private estimation of the mobility model, and for online solutions that are fast enough to run on the device.
+
+\begin{declarations}
+\lead{Acknowledgements.} The authors thank Microsoft Research Asia for the GeoLife and T-Drive datasets, the organisers of the ECML/PKDD 2015 taxi challenge for the Porto trips, Yang et al. for the Foursquare check-ins, and the OpenStreetMap contributors.
+
+\lead{Funding.} This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\lead{Declaration of competing interest.} The authors declare no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\lead{Ethics statement.} This study is a secondary analysis of publicly released, de-identified mobility datasets and of OpenStreetMap road networks. No human participants were recruited, no data were collected by the authors, and no attempt was made to identify any individual. The identification attacks are evaluated only against pseudonymous identifiers already present in the released data.
+
+\lead{Data availability.} The mobility datasets are publicly available from their providers~\cite{zheng2008,yuan2010,moreira2013,yang2015}, and the road networks from OpenStreetMap. All code, result files and the scripts that generate the tables and figures are available at https://github.com/Pushkal-Gupta/Graph-based_Location-Privacy-IoT. Supplementary material S1 contains Tables S1–S13, which are also provided as CSV files.
+
+\lead{CRediT authorship contribution statement.} Pushkal Gupta: Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing – original draft, Writing – review & editing, Visualization. Syamasudha Veeragandham: Supervision, Writing – review & editing.
+\end{declarations}
+
+\section*{Appendix A. Proofs}
+
+\textbf{Proposition 1.} Guessing $h=o$ gives $\mathrm{Err}\le U\le D_{\max}$, and guessing the fixed location $h_0$ that attains $E_0$, whatever the report, gives $\mathrm{Err}\le E_0$. This proves the upper bound. For the coin mechanism, $U=p\sum_v\pi_v d(v,h_0)=pE_0$. A report $o\ne h_0$ can only come from $v=o$, so the adversary's error there is zero. At the report $h_0$ the unnormalised error of a guess $h$ is $(1-p)\pi_{h_0}d(h_0,h)+p\sum_v\pi_v d(v,h)$. The guess $h=h_0$ minimises both terms, so the error is exactly $pE_0$ and $\mathrm{Err}=U=pE_0$. Choosing $p=\min(1,D_{\max}/E_0)$ attains $\min(D_{\max},E_0)$. We also confirmed the value with the full LP on road subgraphs of 40 and 80 intersections.
+
+\textbf{Proposition 2.} If $\gamma\ge\kappa(\eta)$, the mechanism that always publishes the same location leaves the posterior equal to $\pi$ and satisfies the cap. Conversely, for any mechanism and any $h$, $\pi(\mathbb{B}(h,\eta))=\sum_o q_oP(\mathbb{B}(h,\eta)\mid o)$ is an average of posterior ball probabilities, so at least one of them is as large as $\pi(\mathbb{B}(h,\eta))$. Taking the $h$ that attains $\kappa(\eta)$ shows that $\gamma<\kappa(\eta)$ is impossible.
+
+\textbf{Proposition 3.} In both cases the posterior after a new report is a convex combination of posteriors that satisfy the cap, and the probability of a ball is linear in the posterior.
+
+\textbf{Proposition 4.} A report $o$ in region $R_j$ is produced only by locations in $R_j$. Its posterior under $\pi$ is therefore the same as its posterior under $\pi$ restricted to $R_j$, which satisfies the cap for every guess $h\in V$ by assumption.
+
+\textbf{Proposition 5.} Let $r_v=\pi'_v/\pi_v$ on the support of $\pi$. The assumption is $\max_v r_v/\min_v r_v\le\rho^2$, so with $c=(\max_v r_v\min_v r_v)^{-1/2}$ we have $\pi_v/\rho\le c\,\pi'_v\le\rho\,\pi_v$. Fix $o$ and $h$, and let $A$ and $C$ be the sums of $\pi_v\mathcal{M}(o\mid v)$ over $v$ inside and outside $\mathbb{B}(h,\eta)$. Under $\pi'$, rescaled by $c$, which cancels, the inside sum is at most $\rho A$ and the outside sum is at least $C/\rho$. The belief in the ball is therefore at most $\rho^2A/(\rho^2A+C)$. This is at most $\gamma$ exactly when $A/(A+C)\le\gamma'$.
+
+\textbf{Theorem 1.} Let $\mathcal{M}$ satisfy the cap. With $a_{vh}$ as defined after Eq.~\eqref{eq:redcost}, each constraint in Eq.~\eqref{eq:caprow} reads $\sum_v\pi_v\mathcal{M}(o\mid v)a_{vh}\le0$. Since $\nu\ge0$, adding the priced constraints to the objective cannot increase it:
+\begin{equation}\label{eq:proof}
+U(\mathcal{M})\ge\sum_{v}\pi_v\sum_{o}\mathcal{M}(o\mid v)\,c_v(o;\nu)\ge\sum_{v}\pi_v\,\min_{o}c_v(o;\nu)=L(\nu)
+\end{equation}
+The second inequality holds because the values $\mathcal{M}(o\mid v)$ are non-negative and sum to one over $o$. Taking $\mathcal{M}$ optimal gives $L(\nu)\le U^{\star}$.
+
+\textbf{Proposition 6.} The filtering posterior after the report $o_t$ is proportional to $p_t(v)\mathcal{M}_t(o_t\mid v)$. This is the posterior of the mechanism $\mathcal{M}_t$ under the prior $p_t$. Definition 1 gives the bound, and Proposition 2 applied to $p_t$ gives the converse.
+
+\textbf{Proposition 7.} Part (i) is Proposition 6 for each model. For part (ii), the belief of an adversary who averages over models is $\sum_m w_t^m a_t^m$, where $a_t^m$ is the posterior under model $m$ and $w_t^m$ is the posterior weight of model $m$ given the public reports. Models under which the report is impossible receive weight zero. The belief in a ball is then at most $\sum_m w_t^m\gamma_t^m\le\max_m\gamma_t^m$. This requires that the adversary's prior over models was fixed before observing the user. For part (iii), necessity is Proposition 2 for each $p_t^m$. For sufficiency, the mechanism that always publishes one fixed location leaves the belief of every model equal to its prediction, whose largest ball has probability $\kappa_t^m\le\gamma_t^m$. The LP with all sets of constraints is therefore feasible.
+
+\section*{Appendix B. Details of the online solver}
+
+\textbf{Merged locations.} Let $S_t$ be the set of candidate reports at step $t$. Each location $v$ is assigned to its nearest member $x\in S_t$ and uses the distribution of $x$. For a prediction $p_t$, let $P_x$ be the total probability of the locations assigned to $x$, and let $W_x(h)$ be the part of it that lies within $\eta$ of $h$. The constraint
+\begin{equation}\label{eq:fold}
+\sum_{x\in S_t}\mathcal{M}_t(o\mid x)\left(W_x(h)-\gamma_t P_x\right)\le0
+\end{equation}
+is then exactly the cap under the full prediction $p_t$. The objective is merged in the same way. In the robust version there is one set of these constraints for each model, $S_t$ is chosen from the average of the predictions, and distortion is measured under the design model.
+
+\textbf{Generating constraints.} Most constraints are never active, so they are added only when needed. We start with the four most violated guesses for each report under a uniform mixture of its senders, solve, add up to eight violated guesses per report, and repeat. The procedure stops when, for every model, every report of positive probability and every guess in $V$, the belief exceeds its level by at most $10^{-7}$. Probabilities below $10^{-10}$ are set to zero before this check. If a remaining violation is too small for the solver to remove, the report is dropped from the candidates and the LP is solved again. One constant report is always kept, so the LP stays feasible. The Porto and GeoLife runs used an earlier version of the check, with an absolute tolerance of $10^{-9}$ on the unnormalised constraints, and their beliefs met every level to within $10^{-9}$. If the LP failed, the device would send the constant report. This never happened.
+
+\textbf{Mobility models.} The first-order chain is $T=(1-\lambda)\hat{T}+\lambda K$. Here $\hat{T}$ holds the one-minute transition frequencies of the training trips, and $K(u,v)$ is proportional to $\exp(-d(u,v)/\bar{\ell})$, where $\bar{\ell}$ is the mean length of an observed move. The design model uses $\lambda=0.05$ and the second model $\lambda=0.25$. The second-order model is a chain over pairs of consecutive locations that mixes observed triples with $\hat{T}$. If a report has probability zero under this model, the filter restarts from the first-order prediction, which happened for at most 0.1% of reports. On held-out trips the second-order chain predicts better than the first-order one for GeoLife and Porto (log-likelihood per move of −1.646 against −1.723, and −1.871 against −2.210) and worse for T-Drive (−5.135 against −4.865), where too few triples were observed.
+
+\section*{Appendix C. Private estimation of the prior}
+
+Each training user contributes a visit histogram that sums to one. The histograms are added, and Laplace noise of scale $1/\epsilon$ is added to every intersection. One user changes the sum by at most 1 in $\ell_1$ norm, so the result is $\epsilon$-differentially private for the user. Negative values are then set to zero, the histogram is normalised and mixed with a uniform distribution of weight 0.02, and none of these steps uses the raw data again. Table S5 gives all results. Two remarks help in reading them. Without any noise, the share of reports above $2\gamma$ is already 0, 7 and 8% for Porto, T-Drive and GeoLife, because this prior weights users equally instead of reports. GEM+remap was given the non-private prior, which works in its favour. A private prior does not protect the worst case over rarely used reports.

@@ -36,3 +36,8 @@ paper/q1_revision/PLAN_v2.md
 paper/q1_revision/REVIEW_MATRIX.md
 paper/q1_revision/VERIFIED_REFS.md
 paper/q1_revision/paper.txt
+
+# Word manuscript: built files other than the manuscript and supplement
+paper/cose/build/0[13-7]_*
+paper/cose/build/Figure_*
+paper/cose/figures/*.tif

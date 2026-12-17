@@ -83,11 +83,11 @@ table("S4", r"Robust design (Proposition~5): the LP is solved at $\gamma'=\gamma
 # S5 DP prior
 R = sorted([r for r in load("dpprior_*.jsonl") if r["kind"] == "dp"], key=lambda r: (ORD[r["ds"]], -(r["eps"] or 1e9), r["lam"]))
 rows = [[CITY[r["ds"]], r"$\infty$" if r["eps"] is None else f(r["eps"], 0), f(r["lam"], 2), f(r["kappa_design"], 3), f(r["U_true"], 0), f(r["l1_prior"], 3), f(r["rho90"], 2),
-         f(r["design"]["worst"], 2), f(r["true"]["worst"], 2), pct(r["true"].get("tail0.4"))] for r in R]
-cr = [[r["ds"], r["eps"], r["lam"], r["n_users"], r["kappa_design"], r["kappa_true"], r["U_true"], r["gap"], r["l1_prior"], r["rho90"], r["design"]["worst"], r["true"]["worst"], r["true"].get("tail0.4")] for r in R]
-table("S5", r"Mechanisms designed on a differentially private prior (user-level Laplace noise, $\epsilon=\infty$ is the non-private prior; $\lambda$: uniform floor) with $\eta=200$\,m, $\gamma=0.2$. $\ell_1$: distance to the true prior; $\rho_{90}$: 90th percentile of the prior ratio; worst: largest posterior ball mass under the design and true priors; last column: share of releases above $2\gamma$ under the true prior (\%).",
-      ["Dataset", r"$\epsilon$", r"$\lambda$", r"$\kappa$", "$U$", r"$\ell_1$", r"$\rho_{90}$", r"\hd{Worst\\(design)}", r"\hd{Worst\\(true)}", r"$>2\gamma$"], rows,
-      ["dataset", "eps", "floor", "n_users", "kappa_design", "kappa_true", "U", "cert_gap", "l1_prior", "rho90", "worst_design", "worst_true", "share_over_2gamma_true"], cr, "lrrrrrrrrr")
+         f(r["design"]["worst"], 2), f(r["true"]["worst"], 2), pct(r["true"].get("tail0.4")), pct(r["test"].get("tail0.4"))] for r in R]
+cr = [[r["ds"], r["eps"], r["lam"], r["n_users"], r["kappa_design"], r["kappa_true"], r["U_true"], r["gap"], r["l1_prior"], r["rho90"], r["design"]["worst"], r["true"]["worst"], r["true"].get("tail0.4"), r["test"].get("tail0.4")] for r in R]
+table("S5", r"Mechanisms designed on a differentially private prior (user-level Laplace noise, $\epsilon=\infty$ is the non-private prior; $\lambda$: uniform floor) with $\eta=200$\,m, $\gamma=0.2$. $\ell_1$: distance to the true prior; $\rho_{90}$: 90th percentile of the prior ratio; worst: largest posterior ball mass under the design and true priors; last two columns: share of releases above $2\gamma$ for an adversary with the true prior (\%), weighting releases by their frequency in the training period and in the test period; the main text quotes the latter.",
+      ["Dataset", r"$\epsilon$", r"$\lambda$", r"$\kappa$", "$U$", r"$\ell_1$", r"$\rho_{90}$", r"\hd{Worst\\(design)}", r"\hd{Worst\\(true)}", r"\hd{$>2\gamma$\\(train)}", r"\hd{$>2\gamma$\\(test)}"], rows,
+      ["dataset", "eps", "floor", "n_users", "kappa_design", "kappa_true", "U", "cert_gap", "l1_prior", "rho90", "worst_design", "worst_true", "share_over_2gamma_true", "share_over_2gamma_true_test_weighted"], cr, "lrrrrrrrrrr")
 
 # S6 tail disclosure grid
 R = sorted(load("tail_*.jsonl"), key=lambda r: (ORD.get(r["dataset"], 9), list(MECH).index(r["mech"]), r["param"]))
@@ -118,7 +118,7 @@ table("S8", r"Home inference at equal distortion (matched to \ROCAP{} with $\eta
 R = sorted(load("deconv_*.jsonl"), key=lambda r: (ORD[r["dataset"]], list(MECH).index(r["mech"])))
 rows = [[CITY[r["dataset"]], MECH[r["mech"]], f(r["U"], 0), f(r["naive_jsd_node"], 3), f(r["em_jsd_node"], 3), f(r["naive_jsd_zone"], 4), f(r["em_jsd_zone"], 4), pct(r["naive_hot"], 0), pct(r["em_hot"], 0), pct(r["naive_range500"], 0), pct(r["em_range500"], 0)] for r in R]
 cr = [[r["dataset"], r["mech"], r["U"], r["n_reports"], r["naive_jsd_node"], r["em_jsd_node"], r["naive_jsd_zone"], r["em_jsd_zone"], r["naive_hot"], r["em_hot"], r["naive_range500"], r["em_range500"]] for r in R]
-table("S9", r"Traffic statistics from released locations at equal distortion, computed on raw releases (raw) and after EM deconvolution with the known mechanism (EM). JSD: Jensen--Shannon divergence of the intersection-level and zone-level densities; hotspots: overlap of the top-1\% intersections (\%, higher is better); range: mean relative error of 500\,m range counts (\%).",
+table("S9", r"Traffic statistics from released locations at equal distortion, computed on raw releases (raw) and after EM deconvolution with the known mechanism (EM). JSD: Jensen--Shannon divergence of the intersection-level and zone-level densities; hotspots: overlap of the busiest 5\% of intersections (\%, higher is better); range: median relative error of 500\,m range counts (\%).",
       ["Dataset", "Mechanism", "$U$", r"\hd{JSD node\\raw}", r"\hd{JSD node\\EM}", r"\hd{JSD zone\\raw}", r"\hd{JSD zone\\EM}", r"\hd{Hotspot\\raw}", r"\hd{Hotspot\\EM}", r"\hd{Range\\raw}", r"\hd{Range\\EM}"], rows,
       ["dataset", "mechanism", "U", "n_reports", "jsd_node_raw", "jsd_node_em", "jsd_zone_raw", "jsd_zone_em", "hotspot_overlap_raw", "hotspot_overlap_em", "range500_relerr_raw", "range500_relerr_em"], cr, "llrrrrrrrrr")
 

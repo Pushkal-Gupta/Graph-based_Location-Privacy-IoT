@@ -1,0 +1,392 @@
+\title{Supplementary material S1 for “Certified near-optimal location obfuscation on road networks under a posterior disclosure cap”}
+
+This document contains the complete results behind the tables and figures of the main text. Table numbers with the prefix S refer to this document. All runs use the road graphs, priors and time splits described in the main text. Every table is also provided as a CSV file with full precision and, in some cases, additional columns.
+
+\section{Certification}
+
+Table~\ref{tab:S1} checks the certificate against exact solutions on small graphs. Table~\ref{tab:S11} lists the certified gap of every main setting on the full graphs.
+
+\begin{table}
+\caption{Certificate check on 150-intersection subgraphs, where the LP over all pairs of locations can be solved exactly. $U^*$: exact optimum; $U$, $L$: distortion of the restricted solution and Lagrangian lower bound at termination of row-and-column generation with $K$ initial candidates per location. The bracket $L\le U^\star\le U$ holds in every run. Times in seconds.}
+\label{tab:S1}
+\begin{tabular}{lrrrrrrrlrr}
+Dataset & $\eta$ & $\gamma$ & $K$ & $U^*$ & $U$ & $L$ & Rounds & Bracket & Full LP & RCG \\
+Porto & 0 & 0.108 & 5 & 517.71 & 517.71 & 517.71 & 2 & yes & 2.5 & 0.9 \\
+Porto & 0 & 0.108 & 10 & 517.71 & 517.71 & 517.71 & 2 & yes & 2.5 & 1.2 \\
+Porto & 0 & 0.108 & 20 & 517.71 & 517.71 & 517.71 & 1 & yes & 2.5 & 0.5 \\
+Porto & 0 & 0.216 & 5 & 334.22 & 334.22 & 334.22 & 2 & yes & 1.3 & 0.3 \\
+Porto & 0 & 0.216 & 10 & 334.22 & 334.22 & 334.22 & 2 & yes & 1.3 & 0.3 \\
+Porto & 0 & 0.216 & 20 & 334.22 & 334.22 & 334.22 & 2 & yes & 1.3 & 0.4 \\
+Porto & 200 & 0.108 & 5 & 557.24 & 557.24 & 557.24 & 2 & yes & 3.3 & 1.0 \\
+Porto & 200 & 0.108 & 10 & 557.24 & 557.24 & 557.24 & 3 & yes & 3.3 & 1.7 \\
+Porto & 200 & 0.108 & 20 & 557.24 & 557.24 & 557.21 & 2 & yes & 3.3 & 1.5 \\
+Porto & 200 & 0.216 & 5 & 354.99 & 354.99 & 354.99 & 2 & yes & 1.3 & 0.3 \\
+Porto & 200 & 0.216 & 10 & 354.99 & 354.99 & 354.99 & 2 & yes & 1.3 & 0.4 \\
+Porto & 200 & 0.216 & 20 & 354.99 & 354.99 & 354.99 & 2 & yes & 1.3 & 0.4 \\
+T-Drive & 0 & 0.367 & 5 & 454.27 & 454.27 & 454.27 & 2 & yes & 1.1 & 0.2 \\
+T-Drive & 0 & 0.367 & 10 & 454.27 & 454.27 & 454.27 & 1 & yes & 1.1 & 0.1 \\
+T-Drive & 0 & 0.367 & 20 & 454.27 & 454.27 & 454.27 & 1 & yes & 1.1 & 0.2 \\
+T-Drive & 0 & 0.733 & 5 & 141.90 & 141.90 & 141.90 & 2 & yes & 0.8 & 0.1 \\
+T-Drive & 0 & 0.733 & 10 & 141.90 & 141.90 & 141.90 & 2 & yes & 0.8 & 0.2 \\
+T-Drive & 0 & 0.733 & 20 & 141.90 & 141.90 & 141.90 & 2 & yes & 0.8 & 0.3 \\
+T-Drive & 200 & 0.367 & 5 & 471.10 & 471.10 & 471.10 & 2 & yes & 1.0 & 0.1 \\
+T-Drive & 200 & 0.367 & 10 & 471.10 & 471.10 & 471.10 & 1 & yes & 1.0 & 0.1 \\
+T-Drive & 200 & 0.367 & 20 & 471.10 & 471.10 & 471.10 & 1 & yes & 1.0 & 0.1 \\
+T-Drive & 200 & 0.733 & 5 & 149.62 & 149.62 & 149.62 & 2 & yes & 0.7 & 0.2 \\
+T-Drive & 200 & 0.733 & 10 & 149.62 & 149.62 & 149.62 & 2 & yes & 0.7 & 0.2 \\
+T-Drive & 200 & 0.733 & 20 & 149.62 & 149.62 & 149.62 & 2 & yes & 0.7 & 0.3 \\
+GeoLife & 0 & 0.133 & 5 & 644.49 & 644.49 & 644.49 & 2 & yes & 2.3 & 0.6 \\
+GeoLife & 0 & 0.133 & 10 & 644.49 & 644.49 & 644.49 & 2 & yes & 2.3 & 0.8 \\
+GeoLife & 0 & 0.133 & 20 & 644.49 & 644.49 & 644.49 & 2 & yes & 2.3 & 0.8 \\
+GeoLife & 0 & 0.266 & 5 & 363.38 & 363.38 & 363.38 & 2 & yes & 0.7 & 0.2 \\
+GeoLife & 0 & 0.266 & 10 & 363.38 & 363.38 & 363.38 & 2 & yes & 0.7 & 0.2 \\
+GeoLife & 0 & 0.266 & 20 & 363.38 & 363.38 & 363.38 & 2 & yes & 0.7 & 0.6 \\
+GeoLife & 200 & 0.165 & 5 & 605.47 & 605.47 & 605.47 & 3 & yes & 2.1 & 0.8 \\
+GeoLife & 200 & 0.165 & 10 & 605.47 & 605.47 & 605.44 & 3 & yes & 2.1 & 0.8 \\
+GeoLife & 200 & 0.165 & 20 & 605.47 & 605.47 & 605.47 & 2 & yes & 2.1 & 0.7 \\
+GeoLife & 200 & 0.330 & 5 & 311.73 & 311.73 & 311.73 & 2 & yes & 0.8 & 0.2 \\
+GeoLife & 200 & 0.330 & 10 & 311.73 & 311.73 & 311.73 & 2 & yes & 0.8 & 0.2 \\
+GeoLife & 200 & 0.330 & 20 & 311.73 & 311.73 & 311.73 & 2 & yes & 0.8 & 0.3 \\
+\end{tabular}
+\end{table}
+
+
+\begin{table}
+\caption{Certified quality of RoCap for all main settings on full city graphs, with the columns of the corresponding table in the main text. n/r: not reported, because the instance was solved twice and the logged time does not measure either solve cleanly.}
+\label{tab:S11}
+\input{tables/cert_full}
+\end{table}
+
+
+\section{Errors in the prior and drift}
+
+Tables~\ref{tab:S2} to~\ref{tab:S5} support the analysis of a changing population in Section 5.4 of the main text: updating the prior, holding the later prior, designing with a margin, and estimating the prior privately.
+
+\begin{table}
+\caption{Prior re-estimation over time ($\eta=200$\,m, $\gamma=0.1$). Test data are split into three time-ordered chunks; the mechanism is designed on the training prior (static), on all data before the chunk (expanding) or on the most recent records before the chunk, as many as a chunk holds (recent) and evaluated on the chunk's empirical prior. $\kappa$: smallest feasible cap on the chunk; $U$: distortion (m); worst: largest belief in any ball; last column: share of reports above $2\gamma$ (%).}
+\label{tab:S2}
+\begin{tabular}{lrllrrrr}
+Dataset & Chunk & Dates & Policy & $\kappa$ & $U$ & Worst & $>2\gamma$ \\
+Porto & 1 & 2014-03-18 to 2014-04-25 & static & 0.029 & 706 & 0.86 & 0.5 \\
+Porto & 1 & 2014-03-18 to 2014-04-25 & expanding & 0.029 & 706 & 0.86 & 0.5 \\
+Porto & 1 & 2014-03-18 to 2014-04-25 & recent & 0.029 & 702 & 0.94 & 0.5 \\
+Porto & 2 & 2014-04-25 to 2014-05-28 & static & 0.030 & 718 & 0.77 & 1.8 \\
+Porto & 2 & 2014-04-25 to 2014-05-28 & expanding & 0.030 & 717 & 0.78 & 1.7 \\
+Porto & 2 & 2014-04-25 to 2014-05-28 & recent & 0.030 & 718 & 0.68 & 2.2 \\
+Porto & 3 & 2014-05-28 to 2014-06-30 & static & 0.030 & 720 & 0.86 & 0.9 \\
+Porto & 3 & 2014-05-28 to 2014-06-30 & expanding & 0.030 & 720 & 0.89 & 0.8 \\
+Porto & 3 & 2014-05-28 to 2014-06-30 & recent & 0.030 & 724 & 0.60 & 0.9 \\
+T-Drive & 1 & 2008-02-05 to 2008-02-05 & static & 0.013 & 624 & 0.93 & 11.1 \\
+T-Drive & 1 & 2008-02-05 to 2008-02-05 & expanding & 0.013 & 624 & 0.93 & 11.1 \\
+T-Drive & 1 & 2008-02-05 to 2008-02-05 & recent & 0.013 & 617 & 0.90 & 18.9 \\
+T-Drive & 2 & 2008-02-05 to 2008-02-07 & static & 0.017 & 640 & 0.86 & 34.9 \\
+T-Drive & 2 & 2008-02-05 to 2008-02-07 & expanding & 0.017 & 644 & 0.88 & 34.9 \\
+T-Drive & 2 & 2008-02-05 to 2008-02-07 & recent & 0.017 & 660 & 0.86 & 24.3 \\
+T-Drive & 3 & 2008-02-07 to 2008-02-08 & static & 0.030 & 661 & 0.77 & 40.8 \\
+T-Drive & 3 & 2008-02-07 to 2008-02-08 & expanding & 0.030 & 670 & 0.86 & 35.8 \\
+T-Drive & 3 & 2008-02-07 to 2008-02-08 & recent & 0.030 & 715 & 0.80 & 11.9 \\
+GeoLife & 1 & 2009-06-02 to 2009-08-19 & static & 0.048 & 827 & 1.00 & 49.7 \\
+GeoLife & 1 & 2009-06-02 to 2009-08-19 & expanding & 0.048 & 827 & 1.00 & 49.7 \\
+GeoLife & 1 & 2009-06-02 to 2009-08-19 & recent & 0.048 & 1,072 & 0.92 & 32.4 \\
+GeoLife & 2 & 2009-08-19 to 2011-08-29 & static & 0.079 & 688 & 1.00 & 76.6 \\
+GeoLife & 2 & 2009-08-19 to 2011-08-29 & expanding & 0.079 & 661 & 1.00 & 73.6 \\
+GeoLife & 2 & 2009-08-19 to 2011-08-29 & recent & 0.079 & 991 & 0.96 & 69.6 \\
+GeoLife & 3 & 2011-08-29 to 2012-07-27 & static & 0.102 & 646 & 1.00 & 97.4 \\
+GeoLife & 3 & 2011-08-29 to 2012-07-27 & expanding & 0.102 & 680 & 1.00 & 88.0 \\
+GeoLife & 3 & 2011-08-29 to 2012-07-27 & recent & 0.102 & 1,317 & 1.00 & 63.8 \\
+\end{tabular}
+\end{table}
+
+
+\begin{table}
+\caption{Disclosure under the test prior of mechanisms designed on the training prior ($\eta=200$\,m). $\rho$: design inflation; worst: largest belief in any ball under the test prior; mean: release-weighted mean; last three columns: share of reports above $1.5\gamma$, $2\gamma$, $4\gamma$ (%).}
+\label{tab:S3}
+\begin{tabular}{lrrrrrrr}
+Dataset & $\gamma$ & $\rho$ & Worst & Mean & $>1.5\gamma$ & $>2\gamma$ & $>4\gamma$ \\
+Porto & 0.050 & 1.00 & 0.34 & 0.062 & 7.0 & 2.0 & 0.00 \\
+Porto & 0.075 & 1.00 & 0.73 & 0.088 & 3.5 & 1.4 & 0.00 \\
+Porto & 0.100 & 1.00 & 0.70 & 0.115 & 2.4 & 1.2 & 0.00 \\
+Porto & 0.150 & 1.00 & 0.95 & 0.166 & 1.4 & 0.3 & 0.00 \\
+Porto & 0.200 & 1.00 & 0.84 & 0.216 & 1.2 & 0.5 & 0.00 \\
+Porto & 0.300 & 1.00 & 1.00 & 0.314 & 0.5 & 0.0 & 0.00 \\
+Porto & 0.500 & 1.00 & 1.00 & 0.510 & 0.1 & 0.0 & 0.00 \\
+Porto & 0.100 & 1.25 & 0.56 & 0.079 & 1.3 & 0.1 & 0.00 \\
+Porto & 0.200 & 1.25 & 0.97 & 0.153 & 0.3 & 0.0 & 0.00 \\
+Porto & 0.100 & 1.50 & 0.45 & 0.058 & 0.3 & 0.0 & 0.00 \\
+Porto & 0.200 & 1.50 & 0.70 & 0.115 & 0.0 & 0.0 & 0.00 \\
+Porto & 0.200 & 2.00 & 0.92 & 0.071 & 0.0 & 0.0 & 0.00 \\
+T-Drive & 0.050 & 1.00 & 0.69 & 0.112 & 79.5 & 49.8 & 2.72 \\
+T-Drive & 0.075 & 1.00 & 0.81 & 0.146 & 64.7 & 34.5 & 2.23 \\
+T-Drive & 0.100 & 1.00 & 0.85 & 0.178 & 52.5 & 27.7 & 1.79 \\
+T-Drive & 0.150 & 1.00 & 0.89 & 0.234 & 36.5 & 17.2 & 1.40 \\
+T-Drive & 0.200 & 1.00 & 0.91 & 0.288 & 29.9 & 12.3 & 0.52 \\
+T-Drive & 0.300 & 1.00 & 0.88 & 0.381 & 17.2 & 3.6 & 0.00 \\
+T-Drive & 0.500 & 1.00 & 1.00 & 0.551 & 5.4 & 0.0 & 0.00 \\
+T-Drive & 0.100 & 1.25 & 0.75 & 0.135 & 31.7 & 7.3 & 1.04 \\
+GeoLife & 0.050 & 1.00 & 0.91 & 0.208 & 99.2 & 89.0 & 35.29 \\
+GeoLife & 0.075 & 1.00 & 0.95 & 0.239 & 93.7 & 75.4 & 17.88 \\
+GeoLife & 0.100 & 1.00 & 1.00 & 0.277 & 88.3 & 65.3 & 20.56 \\
+GeoLife & 0.150 & 1.00 & 1.00 & 0.323 & 76.6 & 42.3 & 3.99 \\
+GeoLife & 0.200 & 1.00 & 1.00 & 0.379 & 65.7 & 32.4 & 1.08 \\
+GeoLife & 0.300 & 1.00 & 1.00 & 0.482 & 49.2 & 21.8 & 0.00 \\
+GeoLife & 0.500 & 1.00 & 1.00 & 0.624 & 24.9 & 0.0 & 0.00 \\
+\end{tabular}
+\end{table}
+
+
+\begin{table}
+\caption{Robust design (Proposition 5): the LP is solved at $\gamma'=\gamma/(\gamma+\rho^2(1-\gamma))$. Gap: certified gap (%); cap columns: worst belief in any ball under the design and test priors; time in seconds.}
+\label{tab:S4}
+\begin{tabular}{lrrrrrrrr}
+Dataset & $\gamma$ & $\rho$ & $\gamma'$ & $U$ & Gap & Cap (design) & Cap (test) & Time \\
+Porto & 0.10 & 1.25 & 0.066 & 892.1 & 0.015 & 0.066 & 0.56 & 1,777 \\
+Porto & 0.10 & 1.50 & 0.047 & 1,079.4 & 0.235 & 0.047 & 0.45 & 1,699 \\
+Porto & 0.20 & 1.25 & 0.138 & 586.6 & 0.000 & 0.138 & 0.97 & 256 \\
+Porto & 0.20 & 1.50 & 0.100 & 706.4 & 0.022 & 0.100 & 0.70 & 241 \\
+Porto & 0.20 & 2.00 & 0.059 & 954.8 & 0.003 & 0.059 & 0.92 & 1,890 \\
+T-Drive & 0.10 & 1.25 & 0.066 & 810.6 & 0.373 & 0.066 & 0.75 & 1,105 \\
+T-Drive & 0.10 & 1.50 & 0.047 & 983.3 & 0.174 & 0.047 & 0.68 & 4,684 \\
+T-Drive & 0.10 & 2.00 & 0.027 & 1,331.9 & 0.477 & 0.027 & 0.36 & 14,796 \\
+T-Drive & 0.20 & 1.25 & 0.138 & 530.5 & 0.057 & 0.138 & 0.88 & 272 \\
+GeoLife & 0.10 & 1.25 & 0.066 & 1,020.0 & 0.458 & 0.066 & 0.95 & 2,101 \\
+\end{tabular}
+\end{table}
+
+
+\begin{table}
+\caption{Mechanisms designed on a differentially private prior (user-level Laplace noise, $\epsilon=\infty$ is the non-private prior; $\lambda$: uniform floor) with $\eta=200$\,m, $\gamma=0.2$. $\ell_1$: distance to the true prior; $\rho_{90}$: 90th percentile of the prior ratio; worst: largest belief in any ball under the design and true priors; last two columns: share of reports above $2\gamma$ for an adversary with the true prior (%), weighting reports by their frequency in the training period and in the test period; the main text quotes the latter.}
+\label{tab:S5}
+\begin{tabular}{lrrrrrrrrrr}
+Dataset & $\epsilon$ & $\lambda$ & $\kappa$ & $U$ & $\ell_1$ & $\rho_{90}$ & Worst (design) & Worst (true) & $>2\gamma$ (train) & $>2\gamma$ (test) \\
+Porto & $\infty$ & 0.00 & 0.029 & 476 & 0.054 & 1.12 & 0.20 & 0.51 & 0.0 & 0.0 \\
+Porto & $\infty$ & 0.02 & 0.028 & 473 & 0.073 & 1.13 & 0.20 & 0.90 & 0.1 & 0.1 \\
+Porto & 10 & 0.00 & 0.022 & 673 & 0.525 & 2.11 & 0.20 & 0.99 & 5.1 & 5.3 \\
+Porto & 10 & 0.02 & 0.022 & 458 & 0.539 & 2.05 & 0.20 & 0.99 & 6.0 & 6.0 \\
+Porto & 1 & 0.02 & 0.005 & 429 & 1.464 & 23.28 & 0.20 & 1.00 & 33.0 & 33.0 \\
+T-Drive & $\infty$ & 0.00 & 0.007 & 400 & 0.207 & 1.73 & 0.20 & 0.89 & 5.9 & 6.4 \\
+T-Drive & $\infty$ & 0.02 & 0.007 & 397 & 0.203 & 1.71 & 0.20 & 1.00 & 6.1 & 6.6 \\
+T-Drive & 10 & 0.00 & 0.007 & 428 & 0.215 & 1.80 & 0.20 & 0.97 & 6.3 & 6.7 \\
+T-Drive & 10 & 0.02 & 0.007 & 396 & 0.212 & 1.79 & 0.20 & 1.00 & 6.4 & 7.0 \\
+T-Drive & 1 & 0.02 & 0.006 & 384 & 0.355 & 3.80 & 0.20 & 1.00 & 13.4 & 15.2 \\
+GeoLife & $\infty$ & 0.00 & 0.059 & 474 & 0.512 & 2.79 & 0.20 & 0.81 & 8.7 & 7.6 \\
+GeoLife & $\infty$ & 0.02 & 0.058 & 467 & 0.508 & 2.67 & 0.20 & 1.00 & 9.0 & 8.2 \\
+GeoLife & 10 & 0.00 & 0.031 & 1,906 & 1.037 & 21,164.14 & 0.20 & 1.00 & 30.1 & 27.6 \\
+GeoLife & 10 & 0.02 & 0.031 & 413 & 1.024 & 13.37 & 0.20 & 1.00 & 38.1 & 41.3 \\
+GeoLife & 1 & 0.02 & 0.005 & 361 & 1.537 & 43.98 & 0.20 & 1.00 & 77.6 & 73.8 \\
+\end{tabular}
+\end{table}
+
+
+\section{Disclosure and inference at equal distortion}
+
+Table~\ref{tab:S6} gives the share of highly revealing reports for every parameter value, Table~\ref{tab:S12} extends the single-report comparison to three cap levels, Table~\ref{tab:S13} extends the comparison with optimal GeoGI, Table~\ref{tab:S7} compares the cap with a limit on average success, and Table~\ref{tab:S8} gives both home-inference attacks.
+
+\begin{table}
+\caption{Tail disclosure for every mechanism and parameter (cap level $\gamma$ for RoCap, privacy parameter $\epsilon$ per metre for the baselines). $U$: distortion under the test prior (m); last three columns: share of reports whose largest 200\,m belief in any ball exceeds 0.1, 0.2 and 0.5 (%). The CSV also gives the exact-location ($\eta=0$) values.}
+\label{tab:S6}
+\begin{tabular}{llrrrrr}
+Dataset & Mechanism & Param. & $U$ & $>0.1$ & $>0.2$ & $>0.5$ \\
+Porto & RoCap ($\eta$=200) & 0.0500 & 1,056 & 0.0 & 0.0 & 0.0 \\
+Porto & RoCap ($\eta$=200) & 0.0750 & 843 & 0.0 & 0.0 & 0.0 \\
+Porto & RoCap ($\eta$=200) & 0.1000 & 714 & 89.5 & 0.0 & 0.0 \\
+Porto & RoCap ($\eta$=200) & 0.1500 & 565 & 100.0 & 0.0 & 0.0 \\
+Porto & RoCap ($\eta$=200) & 0.2000 & 476 & 100.0 & 73.1 & 0.0 \\
+Porto & RoCap ($\eta$=200) & 0.3000 & 367 & 100.0 & 98.4 & 0.0 \\
+Porto & RoCap ($\eta$=200) & 0.5000 & 270 & 100.0 & 100.0 & 42.3 \\
+Porto & RoCap ($\eta$=0) & 0.0500 & 992 & 38.3 & 0.7 & 0.0 \\
+Porto & RoCap ($\eta$=0) & 0.0750 & 787 & 60.4 & 17.0 & 0.0 \\
+Porto & RoCap ($\eta$=0) & 0.1000 & 669 & 97.2 & 23.2 & 0.0 \\
+Porto & RoCap ($\eta$=0) & 0.1500 & 529 & 100.0 & 34.9 & 0.6 \\
+Porto & RoCap ($\eta$=0) & 0.2000 & 444 & 100.0 & 87.7 & 6.3 \\
+Porto & RoCap ($\eta$=0) & 0.3000 & 336 & 100.0 & 100.0 & 17.1 \\
+Porto & RoCap ($\eta$=0) & 0.5000 & 239 & 100.0 & 100.0 & 57.1 \\
+Porto & GEM & 0.0005 & 6,402 & 0.1 & 0.0 & 0.0 \\
+Porto & GEM & 0.0010 & 4,104 & 2.0 & 0.7 & 0.0 \\
+Porto & GEM & 0.0020 & 2,100 & 23.7 & 3.6 & 0.2 \\
+Porto & GEM & 0.0040 & 943 & 90.0 & 43.0 & 6.6 \\
+Porto & GEM & 0.0080 & 313 & 100.0 & 97.1 & 48.7 \\
+Porto & GEM & 0.0160 & 71 & 100.0 & 100.0 & 95.1 \\
+Porto & GEM+remap & 0.0005 & 3,176 & 0.0 & 0.0 & 0.0 \\
+Porto & GEM+remap & 0.0010 & 2,707 & 1.5 & 0.7 & 0.0 \\
+Porto & GEM+remap & 0.0020 & 1,771 & 20.8 & 2.4 & 0.0 \\
+Porto & GEM+remap & 0.0040 & 864 & 91.1 & 39.5 & 6.7 \\
+Porto & GEM+remap & 0.0080 & 299 & 100.0 & 96.6 & 50.2 \\
+Porto & GEM+remap & 0.0160 & 70 & 100.0 & 100.0 & 95.5 \\
+Porto & PL-proj+remap & 0.0010 & 2,132 & 1.9 & 1.3 & 0.0 \\
+Porto & PL-proj+remap & 0.0020 & 1,370 & 41.4 & 3.0 & 0.0 \\
+Porto & PL-proj+remap & 0.0040 & 832 & 98.4 & 43.2 & 3.1 \\
+Porto & PL-proj+remap & 0.0080 & 471 & 100.0 & 94.1 & 34.0 \\
+Porto & PL-proj+remap & 0.0160 & 211 & 100.0 & 99.8 & 86.0 \\
+T-Drive & RoCap ($\eta$=200) & 0.0500 & 942 & 0.0 & 0.0 & 0.0 \\
+T-Drive & RoCap ($\eta$=200) & 0.0750 & 755 & 0.0 & 0.0 & 0.0 \\
+T-Drive & RoCap ($\eta$=200) & 0.1000 & 642 & 93.2 & 0.0 & 0.0 \\
+T-Drive & RoCap ($\eta$=200) & 0.1500 & 507 & 100.0 & 0.0 & 0.0 \\
+T-Drive & RoCap ($\eta$=200) & 0.2000 & 422 & 100.0 & 89.0 & 0.0 \\
+T-Drive & RoCap ($\eta$=200) & 0.3000 & 315 & 100.0 & 100.0 & 0.0 \\
+T-Drive & RoCap ($\eta$=200) & 0.5000 & 224 & 100.0 & 100.0 & 46.9 \\
+T-Drive & RoCap ($\eta$=0) & 0.0500 & 849 & 58.2 & 0.3 & 0.0 \\
+T-Drive & RoCap ($\eta$=0) & 0.0750 & 682 & 75.0 & 24.4 & 0.0 \\
+T-Drive & RoCap ($\eta$=0) & 0.1000 & 581 & 98.2 & 37.0 & 0.0 \\
+T-Drive & RoCap ($\eta$=0) & 0.1500 & 457 & 100.0 & 53.3 & 1.0 \\
+T-Drive & RoCap ($\eta$=0) & 0.2000 & 378 & 100.0 & 94.5 & 10.3 \\
+T-Drive & RoCap ($\eta$=0) & 0.3000 & 282 & 100.0 & 100.0 & 24.3 \\
+T-Drive & RoCap ($\eta$=0) & 0.5000 & 208 & 100.0 & 100.0 & 59.9 \\
+T-Drive & GEM & 0.0005 & 5,664 & 0.0 & 0.0 & 0.0 \\
+T-Drive & GEM & 0.0010 & 3,624 & 3.1 & 0.1 & 0.0 \\
+T-Drive & GEM & 0.0020 & 2,006 & 17.9 & 2.8 & 0.1 \\
+T-Drive & GEM & 0.0040 & 973 & 90.0 & 33.6 & 2.6 \\
+T-Drive & GEM & 0.0080 & 365 & 100.0 & 96.1 & 35.7 \\
+T-Drive & GEM & 0.0160 & 92 & 100.0 & 100.0 & 93.9 \\
+T-Drive & GEM+remap & 0.0005 & 4,844 & 0.0 & 0.0 & 0.0 \\
+T-Drive & GEM+remap & 0.0010 & 3,307 & 2.2 & 0.0 & 0.0 \\
+T-Drive & GEM+remap & 0.0020 & 1,844 & 16.1 & 2.6 & 0.1 \\
+T-Drive & GEM+remap & 0.0040 & 902 & 88.3 & 29.3 & 2.4 \\
+T-Drive & GEM+remap & 0.0080 & 346 & 100.0 & 96.3 & 34.3 \\
+T-Drive & GEM+remap & 0.0160 & 88 & 100.0 & 100.0 & 95.1 \\
+T-Drive & PL-proj+remap & 0.0010 & 2,346 & 6.0 & 0.9 & 0.0 \\
+T-Drive & PL-proj+remap & 0.0020 & 1,331 & 46.6 & 5.3 & 0.0 \\
+T-Drive & PL-proj+remap & 0.0040 & 750 & 97.6 & 55.5 & 2.7 \\
+T-Drive & PL-proj+remap & 0.0080 & 413 & 99.9 & 96.7 & 28.8 \\
+T-Drive & PL-proj+remap & 0.0160 & 200 & 100.0 & 99.9 & 87.4 \\
+GeoLife & RoCap ($\eta$=200) & 0.0500 & 1,085 & 0.0 & 0.0 & 0.0 \\
+GeoLife & RoCap ($\eta$=200) & 0.0750 & 857 & 0.0 & 0.0 & 0.0 \\
+GeoLife & RoCap ($\eta$=200) & 0.1000 & 720 & 96.3 & 0.0 & 0.0 \\
+GeoLife & RoCap ($\eta$=200) & 0.1500 & 567 & 99.7 & 0.0 & 0.0 \\
+GeoLife & RoCap ($\eta$=200) & 0.2000 & 483 & 99.8 & 74.0 & 0.0 \\
+GeoLife & RoCap ($\eta$=200) & 0.3000 & 365 & 100.0 & 100.0 & 0.0 \\
+GeoLife & RoCap ($\eta$=200) & 0.5000 & 283 & 100.0 & 100.0 & 57.1 \\
+GeoLife & RoCap ($\eta$=0) & 0.0500 & 883 & 66.0 & 0.7 & 0.0 \\
+GeoLife & RoCap ($\eta$=0) & 0.0750 & 717 & 80.8 & 33.6 & 0.0 \\
+GeoLife & RoCap ($\eta$=0) & 0.1000 & 617 & 98.5 & 44.0 & 0.0 \\
+GeoLife & RoCap ($\eta$=0) & 0.1500 & 484 & 99.7 & 53.0 & 1.6 \\
+GeoLife & RoCap ($\eta$=0) & 0.2000 & 407 & 100.0 & 94.5 & 16.2 \\
+GeoLife & RoCap ($\eta$=0) & 0.3000 & 315 & 100.0 & 100.0 & 30.8 \\
+GeoLife & RoCap ($\eta$=0) & 0.5000 & 242 & 99.8 & 99.8 & 73.3 \\
+GeoLife & GEM & 0.0005 & 5,665 & 0.1 & 0.0 & 0.0 \\
+GeoLife & GEM & 0.0010 & 3,756 & 4.9 & 0.2 & 0.0 \\
+GeoLife & GEM & 0.0020 & 2,067 & 38.5 & 6.4 & 0.0 \\
+GeoLife & GEM & 0.0040 & 987 & 90.5 & 45.8 & 4.8 \\
+GeoLife & GEM & 0.0080 & 358 & 100.0 & 94.1 & 40.6 \\
+GeoLife & GEM & 0.0160 & 90 & 100.0 & 100.0 & 91.4 \\
+GeoLife & GEM+remap & 0.0005 & 3,931 & 0.0 & 0.0 & 0.0 \\
+GeoLife & GEM+remap & 0.0010 & 3,087 & 3.2 & 0.0 & 0.0 \\
+GeoLife & GEM+remap & 0.0020 & 1,811 & 36.3 & 4.0 & 0.0 \\
+GeoLife & GEM+remap & 0.0040 & 903 & 88.8 & 45.1 & 3.7 \\
+GeoLife & GEM+remap & 0.0080 & 347 & 100.0 & 94.3 & 44.0 \\
+GeoLife & GEM+remap & 0.0160 & 91 & 100.0 & 100.0 & 93.1 \\
+GeoLife & PL-proj+remap & 0.0010 & 2,298 & 23.7 & 0.2 & 0.0 \\
+GeoLife & PL-proj+remap & 0.0020 & 1,352 & 66.1 & 14.9 & 0.0 \\
+GeoLife & PL-proj+remap & 0.0040 & 797 & 99.2 & 59.5 & 2.2 \\
+GeoLife & PL-proj+remap & 0.0080 & 482 & 100.0 & 97.1 & 34.4 \\
+GeoLife & PL-proj+remap & 0.0160 & 251 & 100.0 & 99.9 & 85.5 \\
+\end{tabular}
+\end{table}
+
+
+\begin{table}
+\caption{Disclosure of a single report at equal distortion for three cap levels ($\eta=200$ m). Worst, 0 m and 200 m: largest belief in any single intersection and in any 200 m ball, for the design prior. Advantage, 200 m success and Bayes vulnerability (probability of guessing the exact intersection): averages over the evaluation period.}
+\label{tab:S12}
+\input{tables/snapshot_full}
+\end{table}
+
+
+\begin{table}
+\caption{Comparison with optimal GeoGI on central subgraphs of 150 intersections ($\eta=200$ m), six settings. Over $\tau$: share of reports after which the belief in some 200 m ball exceeds $\tau$, with $\tau=0.2$ for $\gamma=0.1$ and 0.5 otherwise, for an adversary with the design or the test prior.}
+\label{tab:S13}
+\input{tables/optgeo_full}
+\end{table}
+
+
+\begin{table}
+\caption{Max-case cap (RoCap) against an average-case constraint on the adversary's expected 200\,m success at the same level, on 150-intersection subgraphs. Success: expected 200\,m success under the test prior; worst: largest belief in any ball under the training and test priors.}
+\label{tab:S7}
+\begin{tabular}{lrlrrrr}
+Dataset & $\gamma$ & Mechanism & $U$ & Success & Worst (train) & Worst (test) \\
+Porto & 0.11 & RoCap & 550 & 0.107 & 0.11 & 0.11 \\
+Porto & 0.11 & average-case cap & 535 & 0.111 & 0.25 & 0.25 \\
+Porto & 0.22 & RoCap & 351 & 0.220 & 0.22 & 0.22 \\
+Porto & 0.22 & average-case cap & 333 & 0.218 & 1.00 & 1.00 \\
+T-Drive & 0.37 & RoCap & 469 & 0.264 & 0.37 & 0.37 \\
+T-Drive & 0.37 & average-case cap & 331 & 0.219 & 1.00 & 1.00 \\
+T-Drive & 0.73 & RoCap & 152 & 0.663 & 0.73 & 0.73 \\
+T-Drive & 0.73 & average-case cap & 73 & 0.719 & 1.00 & 1.00 \\
+GeoLife & 0.17 & RoCap & 590 & 0.172 & 0.17 & 0.17 \\
+GeoLife & 0.17 & average-case cap & 563 & 0.176 & 0.33 & 0.33 \\
+GeoLife & 0.33 & RoCap & 312 & 0.288 & 0.33 & 0.33 \\
+GeoLife & 0.33 & average-case cap & 276 & 0.251 & 1.00 & 1.00 \\
+\end{tabular}
+\end{table}
+
+
+\begin{table}
+\caption{Home inference at equal distortion (matched to RoCap with $\eta=200$\,m, $\gamma=0.1$): share of users whose inferred home lies within 200\,m of the true home (%, with 95% bootstrap interval), for a pooled-posterior and an EM-deconvolution attacker; prior: the attacker that ignores reports.}
+\label{tab:S8}
+\begin{tabular}{llrrrrr}
+Dataset & Mechanism & $U$ & Users & Pooled attacker & EM attacker & Prior only \\
+Porto & RoCap & 706 & 436 & 41.1 [36.5, 45.6] & 49.8 [44.9, 54.6] & 36.0 \\
+Porto & GEM & 706 & 436 & 53.4 [48.6, 58.3] & 48.4 [43.8, 53.0] & 36.0 \\
+Porto & GEM+remap & 706 & 436 & 52.5 [47.7, 57.3] & 60.8 [56.4, 65.6] & 36.0 \\
+Porto & PL-proj+remap & 706 & 436 & 57.3 [53.0, 61.9] & 56.7 [52.1, 61.2] & 36.0 \\
+Porto & coin mechanism & 706 & 436 & 83.7 [80.0, 87.2] & 82.3 [78.7, 85.8] & 36.0 \\
+T-Drive & RoCap & 642 & 6504 & 8.9 [8.2, 9.6] & 19.7 [18.7, 20.7] & 0.1 \\
+T-Drive & GEM & 642 & 6504 & 19.8 [18.8, 20.8] & 31.5 [30.4, 32.7] & 0.1 \\
+T-Drive & GEM+remap & 642 & 6504 & 17.3 [16.3, 18.1] & 23.9 [22.9, 24.9] & 0.1 \\
+T-Drive & PL-proj+remap & 642 & 6504 & 15.6 [14.8, 16.5] & 26.3 [25.3, 27.4] & 0.1 \\
+T-Drive & coin mechanism & 642 & 6504 & 78.6 [77.6, 79.6] & 76.9 [75.8, 77.9] & 0.1 \\
+GeoLife & RoCap & 792 & 65 & 12.3 [4.6, 21.5] & 33.8 [23.1, 46.2] & 0.0 \\
+GeoLife & GEM & 792 & 65 & 21.5 [12.3, 32.3] & 53.8 [41.5, 67.7] & 0.0 \\
+GeoLife & GEM+remap & 792 & 65 & 18.5 [9.2, 27.7] & 35.4 [23.1, 47.7] & 0.0 \\
+GeoLife & PL-proj+remap & 792 & 65 & 21.5 [12.3, 32.3] & 40.0 [29.2, 52.3] & 0.0 \\
+GeoLife & coin mechanism & 792 & 65 & 87.7 [78.5, 95.4] & 86.2 [76.9, 93.8] & 0.0 \\
+\end{tabular}
+\end{table}
+
+
+\section{Traffic statistics}
+
+Table~\ref{tab:S9} reports traffic statistics before and after statistical correction for the known mechanism.
+
+\begin{table}
+\caption{Traffic statistics from released locations at equal distortion, computed on raw reports (raw) and after EM deconvolution with the known mechanism (EM). JSD: Jensen--Shannon divergence of the intersection-level and zone-level densities; hotspots: overlap of the busiest 5% of intersections (%, higher is better); range: median relative error of 500\,m range counts (%).}
+\label{tab:S9}
+\begin{tabular}{llrrrrrrrrr}
+Dataset & Mechanism & $U$ & JSD node raw & JSD node EM & JSD zone raw & JSD zone EM & Hotspot raw & Hotspot EM & Range raw & Range EM \\
+Porto & RoCap ($\eta$=200) & 706 & 0.513 & 0.120 & 0.0014 & 0.0055 & 34 & 69 & 78 & 28 \\
+Porto & GEM & 706 & 0.091 & 0.014 & 0.0005 & 0.0000 & 70 & 90 & 22 & 3 \\
+Porto & GEM+remap & 706 & 0.226 & 0.081 & 0.0002 & 0.0001 & 72 & 76 & 30 & 10 \\
+Porto & PL-proj+remap & 706 & 0.263 & 0.067 & 0.0003 & 0.0001 & 66 & 78 & 29 & 12 \\
+GeoLife & RoCap ($\eta$=200) & 792 & 0.503 & 0.204 & 0.0076 & 0.0024 & 33 & 59 & 60 & 43 \\
+GeoLife & GEM & 792 & 0.188 & 0.112 & 0.0014 & 0.0001 & 58 & 75 & 35 & 9 \\
+GeoLife & GEM+remap & 792 & 0.324 & 0.175 & 0.0042 & 0.0002 & 49 & 61 & 40 & 19 \\
+GeoLife & PL-proj+remap & 792 & 0.385 & 0.158 & 0.0024 & 0.0002 & 43 & 61 & 49 & 18 \\
+\end{tabular}
+\end{table}
+
+
+\section{Online release}
+
+Table~\ref{tab:S10} gives the online results for each adversary.
+
+\begin{table}
+\caption{Online release on held-out trips ($\gamma=0.2$): share of reports leaving more than $2\gamma$ in a 200\,m ball for each filtering adversary (%): first-order $\lambda=0.05$ (design), first-order $\lambda=0.25$, second-order, and an out-of-class second-order model (outside); 200\,m success of the design filter (%); mean error (m) of the filtering and smoothing adversaries.}
+\label{tab:S10}
+\begin{tabular}{llrrrrrrrr}
+Dataset & Mechanism & $U$ & Design & $\lambda$=0.25 & 2nd-order & Outside & Succ. & Filter & Smooth \\
+Porto & RoCap online, robust & 769 & 4.6 & 0.2 & 4.9 & 4.6 & 13.5 & 773 & 530 \\
+Porto & RoCap online, single & 636 & 4.2 & 0.8 & 14.7 & 21.3 & 22.0 & 634 & 435 \\
+Porto & GEM & 762 & 32.9 & 26.7 & 38.9 & 40.0 & 36.7 & 550 & 362 \\
+Porto & GEM+remap & 724 & 23.6 & 19.1 & 27.7 & 29.7 & 30.7 & 603 & 436 \\
+Porto & GEM+adapt.\ remap & 767 & 19.3 & 10.5 & 20.6 & 20.3 & 23.5 & 764 & 571 \\
+T-Drive & RoCap online, robust & 562 & 0.0 & 0.0 & 0.0 & 6.8 & 14.8 & 548 & 524 \\
+T-Drive & RoCap online, single & 457 & 0.0 & 0.6 & 27.2 & 41.0 & 16.9 & 445 & 437 \\
+T-Drive & GEM & 539 & 33.1 & 28.0 & 38.9 & 41.7 & 33.2 & 476 & 424 \\
+T-Drive & GEM+remap & 568 & 27.3 & 21.8 & 34.6 & 37.5 & 29.4 & 549 & 492 \\
+T-Drive & GEM+adapt.\ remap & 554 & 31.0 & 23.5 & 38.5 & 38.9 & 28.0 & 551 & 495 \\
+GeoLife & RoCap online, robust & 1,219 & 0.0 & 0.0 & 0.1 & 4.1 & 12.9 & 1,214 & 1,023 \\
+GeoLife & RoCap online, single & 624 & 0.0 & 1.1 & 24.5 & 36.4 & 19.6 & 618 & 461 \\
+GeoLife & GEM & 1,241 & 16.6 & 8.1 & 23.3 & 25.2 & 21.9 & 716 & 529 \\
+GeoLife & GEM+remap & 1,252 & 8.5 & 2.9 & 13.3 & 14.7 & 17.3 & 839 & 575 \\
+GeoLife & GEM+adapt.\ remap & 1,225 & 1.8 & 0.4 & 3.5 & 4.1 & 10.5 & 1,227 & 822 \\
+\end{tabular}
+\end{table}
+
